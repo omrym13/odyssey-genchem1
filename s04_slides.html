@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>עבודה ואנרגיה א׳</title>
+<style>
+:root{--navy:#0F2E4C;--terra:#B8482C;--parch:#F4EFE6;--gold:#C9A227;--green:#2E6F40;--ink:#1d2329;--muted:#5d6b7a;--line:#d6cfc2;--soft:#fbf8f2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#20262d;overflow:hidden}
+body{font-family:"Heebo","Assistant","Arial Hebrew",system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;background:var(--parch)}
+.slide{position:absolute;inset:0;padding:30px 56px 48px;display:none;flex-direction:column}
+.slide.on{display:flex}
+.slide h2{margin:0 0 12px;font-size:38px;font-weight:800;color:var(--navy);line-height:1.2}
+.slide h2 .tag{display:inline-block;font-size:18px;font-weight:800;color:#fff;background:var(--terra);border-radius:6px;padding:2px 10px;margin-left:12px;vertical-align:middle}
+p,li{font-size:25px;line-height:1.5;margin:6px 0}
+ul{margin:4px 0;padding-right:30px}
+.st{visibility:hidden}.st.shown{visibility:visible}
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.08em;white-space:nowrap}
+.m i{font-style:italic}
+.mline{direction:ltr;text-align:center;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:31px;margin:8px 0;white-space:nowrap}
+.mline i{font-style:italic}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em 2px}
+.frac>span:last-child{padding:2px .3em 0}
+.he{direction:rtl;unicode-bidi:isolate}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:8px 0}
+.box.gold{border-right:6px solid var(--gold)}
+.box.terra{border-right:6px solid var(--terra)}
+.box.green{border-right:6px solid var(--green)}
+.cols{display:flex;gap:28px;align-items:center;flex:1;min-height:0}
+.cols>div{flex:1;min-width:0}
+.cols>.fig{display:flex;justify-content:center;align-items:center}
+svg{max-width:100%;max-height:100%}
+svg text{font-family:"Heebo","Assistant","Arial Hebrew",sans-serif;direction:ltr;unicode-bidi:plaintext}
+svg .lt{font-family:"Cambria Math","Times New Roman",serif;font-style:italic}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;margin-top:12px}
+.opt{background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 16px;font-size:25px;display:flex;gap:12px;align-items:center}
+.opt b{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;font-size:22px;flex:none}
+.opt.right{border-color:var(--green);background:#eaf3ec}
+.vote{font-size:21px;color:var(--terra);font-weight:800;margin-top:10px}
+.divider{background:var(--navy);justify-content:center;align-items:flex-start;padding:60px 90px}
+.divider .k{color:var(--gold);font-size:30px;font-weight:800;margin:0}
+.divider h2{color:#fff;font-size:62px;margin:6px 0 18px}
+.divider p{color:#dfe7ef;font-size:27px}
+.title{background:var(--navy);justify-content:center;padding:70px 90px}
+.title h1{color:#fff;font-size:70px;margin:0 0 14px;font-weight:800}
+.title .sub{color:var(--gold);font-size:32px;font-weight:700;margin:0 0 40px}
+.title .meta{color:#dfe7ef;font-size:24px}
+.agenda{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:10px}
+.agenda div{background:#fff;border-radius:12px;border-top:6px solid var(--navy);padding:12px 14px;font-size:22px;line-height:1.35}
+.agenda div b{display:block;color:var(--terra);font-size:20px}
+table.t{border-collapse:collapse;margin:8px auto;font-size:23px;background:#fff}
+table.t td,table.t th{border:1px solid var(--line);padding:8px 16px;text-align:right}
+table.t th{background:var(--navy);color:#fff}
+table.t td.c{text-align:center}
+.small{font-size:20px;color:var(--muted)}
+.hl{color:var(--terra);font-weight:800}
+.ok{color:var(--green);font-weight:800}
+.num{position:absolute;left:22px;bottom:12px;font-size:16px;color:var(--muted);direction:ltr}
+.foot{position:absolute;right:56px;bottom:12px;font-size:15px;color:var(--muted)}
+.divider .foot,.title .foot{color:#9fb0c2}
+.simbtn{display:inline-block;background:var(--gold);color:#12181f;font-weight:800;font-size:24px;border-radius:12px;padding:10px 22px;text-decoration:none;margin-top:8px}
+.steps{counter-reset:s;width:100%;max-width:1020px;margin:4px auto}
+.steps>div{display:flex;gap:16px;align-items:center;margin:5px 0}
+.steps>div>.he{font-size:22px;color:var(--muted);flex:0 0 300px}
+.steps>div>.mline{margin:0;text-align:left;flex:1;font-size:28px}
+#simov{position:fixed;inset:0;z-index:50;background:#0d1520;display:none;flex-direction:column}#simov.on{display:flex}#simov .bar{display:flex;align-items:center;gap:16px;padding:8px 16px;background:#0F2E4C;color:#fff;font-size:20px;direction:rtl}#simov .bar button{font:inherit;font-weight:800;background:#C9A227;color:#12181f;border:0;border-radius:10px;padding:8px 18px;cursor:pointer}#simov iframe{flex:1;border:0;width:100%;background:#fff}.vec{position:relative;display:inline-block}.vec::after{content:"→";position:absolute;left:0;right:0;top:-.72em;text-align:center;font-size:.62em;font-style:normal}.mline:has(.intg){padding:12px 0}.dat{background:#fff;border-radius:12px;padding:6px 16px;margin-top:6px}.dat .dr{display:flex;gap:14px;align-items:center;min-height:36px}.dat .dr .he{flex:0 0 250px;font-size:20px;color:#5d6b7a}.dat .dr .fx{flex:1;direction:ltr;unicode-bidi:isolate;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:23px;white-space:nowrap}h2 .tag{display:inline-block;font-size:18px;font-weight:800;color:#fff;background:#B8482C;border-radius:6px;padding:2px 10px;margin-left:12px;vertical-align:middle}.evb{display:inline-flex;align-items:center;vertical-align:middle}.evb .br{font-size:1.6em;line-height:1;font-style:normal}.evb .lims{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.58em;line-height:1;height:2.6em;margin-left:.08em}.intg{display:inline-flex;align-items:stretch;vertical-align:middle;height:2.3em;margin:0 .14em 0 .04em;font-style:normal}.intg .isvg{width:.62em;height:100%;overflow:visible;flex:none}.intg .lims{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font-size:.56em;line-height:1;margin-left:.02em}.intg .lims i:first-child{margin-top:-.15em;margin-left:.05em}.intg .lims i:last-child{margin-bottom:-.2em;margin-left:-.42em}.mline:has(.intg){padding:10px 0}.sqr{display:inline-flex;align-items:stretch;vertical-align:middle}.sqr svg{width:.6em;flex:none;overflow:visible}.sqr .rad2{border-top:.075em solid currentColor;padding:.12em .15em 0 .1em;line-height:1.15}</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide title" data-t="פתיחה">
+  <h1>עבודה ואנרגיה</h1>
+  <p class="sub">חלק א׳: מכוח ועבודה — עד עבודת לחץ־נפח</p>
+  <p class="meta">כימיה כללית 1 · אודיסיאה, שנה א׳ מסלול מדעי · ד״ר עומרי מורג · 4.11.2026</p>
+</section>
+
+<!-- 2 hook -->
+<section class="slide" data-t="חידת פתיחה">
+  <h2>מי עשה יותר עבודה?</h2>
+  <div class="cols">
+    <div>
+      <p><b>דנה</b> עומדת עשר דקות ומחזיקה מזוודה של 20 קילוגרם, בלי לזוז.</p>
+      <p><b>יואב</b> מרים ספר של 2 קילוגרם מהרצפה למדף בגובה מטר וחצי.</p>
+      <div class="opts st">
+        <div class="opt"><b>א</b>דנה</div>
+        <div class="opt"><b>ב</b>יואב</div>
+        <div class="opt"><b>ג</b>אותה עבודה</div>
+        <div class="opt"><b>ד</b>אי אפשר לדעת</div>
+      </div>
+      <p class="vote st">מצביעים עם הכרטיסים. את התשובה נגלה בעוד רבע שעה.</p>
+    </div>
+    <div class="fig" style="flex:.8">
+      <svg viewBox="0 0 420 330" width="420">
+        <line x1="10" y1="300" x2="410" y2="300" style="stroke:#7b8794;stroke-width:4"/>
+        <!-- Dana -->
+        <circle cx="95" cy="80" r="20" style="fill:#0F2E4C"/>
+        <line x1="95" y1="100" x2="95" y2="200" style="stroke:#0F2E4C;stroke-width:8"/>
+        <line x1="95" y1="200" x2="75" y2="298" style="stroke:#0F2E4C;stroke-width:8"/>
+        <line x1="95" y1="200" x2="115" y2="298" style="stroke:#0F2E4C;stroke-width:8"/>
+        <line x1="95" y1="125" x2="135" y2="190" style="stroke:#0F2E4C;stroke-width:7"/>
+        <rect x="118" y="190" width="56" height="70" rx="6" style="fill:#B8482C"/>
+        <text x="146" y="232" text-anchor="middle" style="fill:#fff;font-size:18px;font-weight:800">20 kg</text>
+        <!-- Yoav -->
+        <rect x="300" y="110" width="110" height="10" style="fill:#7b8794"/>
+        <circle cx="265" cy="80" r="20" style="fill:#2E6F40"/>
+        <line x1="265" y1="100" x2="265" y2="200" style="stroke:#2E6F40;stroke-width:8"/>
+        <line x1="265" y1="200" x2="245" y2="298" style="stroke:#2E6F40;stroke-width:8"/>
+        <line x1="265" y1="200" x2="285" y2="298" style="stroke:#2E6F40;stroke-width:8"/>
+        <line x1="265" y1="125" x2="318" y2="98" style="stroke:#2E6F40;stroke-width:7"/>
+        <rect x="314" y="82" width="40" height="26" rx="3" style="fill:#C9A227"/>
+        <text x="334" y="101" text-anchor="middle" style="fill:#12181f;font-size:15px;font-weight:800">2 kg</text>
+        <line x1="395" y1="295" x2="395" y2="125" style="stroke:#5d6b7a;stroke-width:2;stroke-dasharray:6 5"/>
+        <text x="390" y="215" text-anchor="end" style="fill:#5d6b7a;font-size:18px;font-weight:700">1.5 m</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 3 agenda -->
+<section class="slide" data-t="מה נעשה היום">
+  <h2>מה נעשה היום</h2>
+  <div class="box gold"><p>עד עכשיו תיארנו את <b>מצב</b> הגז: לחץ, נפח, טמפרטורה. היום שואלים איך <b>מעבירים אנרגיה</b> לגז ומהגז. זה הצעד הראשון לתרמודינמיקה.</p></div>
+  <div class="agenda">
+    <div><b>חלק 1</b>כוח ועבודה</div>
+    <div><b>חלק 2</b>אנרגיה ושימורה</div>
+    <div><b>חלק 3</b>מערכת, סביבה וסימן</div>
+    <div><b>חלק 4</b>עבודת לחץ־נפח</div>
+    <div><b>חלק 5</b>תרגול: בוכנה ומשקולת</div>
+  </div>
+  <p class="small" style="margin-top:16px">ביום שני, חלק ב׳: למה אותו גז יכול לעשות עבודה שונה בין אותן שתי נקודות.</p>
+</section>
+
+<!-- 4 divider -->
+<section class="slide divider" data-t="חלק 1">
+  <p class="k">חלק 1</p><h2>כוח ועבודה</h2><p>מתי כוח באמת עושה עבודה?</p>
+</section>
+
+<!-- 5 weight -->
+<section class="slide" data-t="כוח המשיכה">
+  <h2>תזכורת: כוח, ומשקל של גוף</h2>
+  <div class="cols">
+    <div>
+      <p>כוח נמדד בניוטון:</p>
+      <div class="mline">1 N = 1 kg·m/s<sup>2</sup></div>
+      <p class="st">כדור הארץ מושך כל גוף בכוח שנקרא <b>משקל</b>:</p>
+      <div class="mline st"><i>F</i> = <i>m g</i></div>
+      <div class="mline st"><i>g</i> = 9.8 m/s<sup>2</sup></div>
+      <p class="st">ספר של 2.0 קילוגרם:</p>
+      <div class="mline st"><i>F</i> = 2.0 × 9.8 = 19.6 N</div>
+    </div>
+    <div class="fig" style="flex:.6">
+      <svg viewBox="0 0 260 320" width="260">
+        <rect x="80" y="110" width="100" height="80" rx="6" style="fill:#0F2E4C"/>
+        <text x="130" y="157" text-anchor="middle" style="fill:#fff;font-size:22px;font-weight:800">2.0 kg</text>
+        <line x1="130" y1="190" x2="130" y2="285" style="stroke:#B8482C;stroke-width:6"/>
+        <polygon points="118,282 142,282 130,305" style="fill:#B8482C"/>
+        <text x="146" y="270" class="lt" style="fill:#B8482C;font-size:28px">mg</text>
+        <line x1="130" y1="110" x2="130" y2="30" style="stroke:#2E6F40;stroke-width:6"/>
+        <polygon points="118,33 142,33 130,10" style="fill:#2E6F40"/>
+        <text x="146" y="55" class="lt" style="fill:#2E6F40;font-size:28px">F</text>
+        <text x="146" y="85" style="fill:#2E6F40;font-size:18px;font-weight:700">היד</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 6 work def -->
+<section class="slide" data-t="הגדרת עבודה">
+  <h2>עבודה: כוח לאורך דרך</h2>
+  <div class="cols">
+    <div>
+      <p>כוח שמזיז גוף לאורך מרחק, בכיוון הכוח, עושה עבודה:</p>
+      <div class="mline"><i>W</i> = <i>F</i> · <i>d</i></div>
+      <p>היחידה: ג׳אול.</p>
+      <div class="mline">1 J = 1 N·m</div>
+      <div class="box gold st">
+        <p>יואב מרים את הספר מטר וחצי, בכוח ששווה למשקל:</p>
+        <div class="mline" style="font-size:28px"><i>W</i> = 19.6 N × 1.5 m</div>
+        <div class="mline" style="font-size:28px">= 29.4 J</div>
+      </div>
+    </div>
+    <div class="fig" style="flex:.7">
+      <svg viewBox="0 0 360 260" width="360">
+        <line x1="10" y1="200" x2="350" y2="200" style="stroke:#7b8794;stroke-width:4"/>
+        <rect x="40" y="130" width="80" height="70" rx="5" style="fill:#c9d4e3"/>
+        <rect x="230" y="130" width="80" height="70" rx="5" style="fill:#0F2E4C"/>
+        <line x1="310" y1="165" x2="345" y2="165" style="stroke:#B8482C;stroke-width:5"/>
+        <polygon points="340,155 340,175 356,165" style="fill:#B8482C"/>
+        <text x="325" y="150" class="lt" style="fill:#B8482C;font-size:26px">F</text>
+        <line x1="80" y1="230" x2="262" y2="230" style="stroke:#0F2E4C;stroke-width:3"/>
+        <polygon points="262,222 262,238 276,230" style="fill:#0F2E4C"/>
+        <text x="170" y="254" class="lt" text-anchor="middle" style="fill:#0F2E4C;font-size:26px">d</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 7 direction -->
+<section class="slide" data-t="כיוון הכוח">
+  <h2>רק הכוח שבכיוון התנועה נחשב</h2>
+  <div class="cols" style="align-items:flex-start">
+    <div class="box green" style="text-align:center">
+      <svg viewBox="0 0 260 150" width="260"><line x1="10" y1="120" x2="250" y2="120" style="stroke:#7b8794;stroke-width:3"/><rect x="90" y="70" width="70" height="50" style="fill:#0F2E4C"/><line x1="160" y1="95" x2="215" y2="95" style="stroke:#2E6F40;stroke-width:5"/><polygon points="212,86 212,104 228,95" style="fill:#2E6F40"/><line x1="90" y1="140" x2="190" y2="140" style="stroke:#5d6b7a;stroke-width:2"/><polygon points="188,134 188,146 200,140" style="fill:#5d6b7a"/></svg>
+      <p>הכוח עם התנועה</p><p class="ok">עבודה חיובית</p>
+    </div>
+    <div class="box gold st" style="text-align:center">
+      <svg viewBox="0 0 260 150" width="260"><line x1="10" y1="120" x2="250" y2="120" style="stroke:#7b8794;stroke-width:3"/><rect x="90" y="70" width="70" height="50" style="fill:#0F2E4C"/><line x1="125" y1="70" x2="125" y2="22" style="stroke:#C9A227;stroke-width:5"/><polygon points="116,25 134,25 125,8" style="fill:#C9A227"/><line x1="90" y1="140" x2="190" y2="140" style="stroke:#5d6b7a;stroke-width:2"/><polygon points="188,134 188,146 200,140" style="fill:#5d6b7a"/></svg>
+      <p>הכוח ניצב לתנועה</p><p class="hl" style="color:#8a6d10">אפס עבודה</p>
+    </div>
+    <div class="box terra st" style="text-align:center">
+      <svg viewBox="0 0 260 150" width="260"><line x1="10" y1="120" x2="250" y2="120" style="stroke:#7b8794;stroke-width:3"/><rect x="90" y="70" width="70" height="50" style="fill:#0F2E4C"/><line x1="90" y1="95" x2="40" y2="95" style="stroke:#B8482C;stroke-width:5"/><polygon points="43,86 43,104 27,95" style="fill:#B8482C"/><line x1="90" y1="140" x2="190" y2="140" style="stroke:#5d6b7a;stroke-width:2"/><polygon points="188,134 188,146 200,140" style="fill:#5d6b7a"/></svg>
+      <p>הכוח נגד התנועה (חיכוך, בלימה)</p><p class="hl">עבודה שלילית</p>
+    </div>
+  </div>
+  <p class="small">החץ האפור: כיוון התנועה. החץ הצבעוני: הכוח.</p>
+</section>
+
+<!-- WORK DEF BLOCK -->
+<section class="slide" data-t="עבודה ומכפלה סקלרית">
+  <h2>כוח בזווית: עבודה היא מכפלה סקלרית</h2>
+<div class="cols"><div>
+<p>הכוח והתזוזה הם וקטורים — לכל אחד גודל וכיוון. העבודה היא <b>המכפלה הסקלרית</b> שלהם:</p>
+<div class="mline"><i>W</i> = <span class="vec"><i>F</i></span> · <span class="vec"><i>d</i></span></div>
+<div class="mline st"><i>W</i> = <i>F d</i> cos <i>θ</i></div>
+<p class="st"><span class="m"><i>θ</i></span> היא הזווית בין הכוח לכיוון התנועה. <span class="m"><i>F</i> cos <i>θ</i></span> הוא בדיוק רכיב הכוח שבכיוון התנועה — החלק היחיד שעושה עבודה.</p>
+<div class="box gold st"><p>מכפלה סקלרית: נכנסים שני וקטורים, יוצא <b>מספר</b> בלי כיוון. ולכן עבודה, וגם אנרגיה, הן סקלר.</p></div>
+</div><div class="fig" style="flex:.75">
+<svg viewBox="0 0 380 260" width="380">
+<line x1="20" y1="215" x2="360" y2="215" style="stroke:#7b8794;stroke-width:3"/>
+<rect x="60" y="160" width="80" height="55" style="fill:#0F2E4C"/>
+<line x1="140" y1="187" x2="290" y2="95" style="stroke:#B8482C;stroke-width:5"/>
+<polygon points="283,86 298,90 290,104" style="fill:#B8482C"/>
+<text x="298" y="86" class="lt" style="fill:#B8482C;font-size:26px">F</text>
+<line x1="140" y1="187" x2="290" y2="187" style="stroke:#2E6F40;stroke-width:4;stroke-dasharray:8 6"/>
+<line x1="290" y1="95" x2="290" y2="187" style="stroke:#5d6b7a;stroke-width:1.5;stroke-dasharray:4 4"/>
+<text x="215" y="208" text-anchor="middle" class="lt" style="fill:#2E6F40;font-size:22px">F cos θ</text>
+<path d="M185,187 A45,45 0 0,0 178,164" style="fill:none;stroke:#C9A227;stroke-width:2.5"/>
+<text x="192" y="174" class="lt" style="fill:#8a6d10;font-size:22px">θ</text>
+<line x1="60" y1="245" x2="250" y2="245" style="stroke:#0F2E4C;stroke-width:2.5"/>
+<polygon points="248,238 248,252 262,245" style="fill:#0F2E4C"/>
+<text x="155" y="240" text-anchor="middle" class="lt" style="fill:#0F2E4C;font-size:22px">d</text>
+</svg></div></div>
+</section>
+
+<section class="slide" data-t="הזווית קובעת את הסימן">
+  <h2>הזווית קובעת את הסימן</h2>
+<table class="t">
+<tr><th>הזווית בין הכוח לתנועה</th><th><span class="m">cos <i>θ</i></span></th><th><span class="m"><i>W</i></span></th><th>דוגמה</th></tr>
+<tr><td class="c"><span class="m">0°</span></td><td class="c"><span class="m">1</span></td><td class="c"><span class="m">+<i>F d</i></span></td><td>מרימים ספר</td></tr>
+<tr class="st"><td class="c"><span class="m">60°</span></td><td class="c"><span class="m">0.5</span></td><td class="c"><span class="m">+½ <i>F d</i></span></td><td>מושכים מזחלת בחבל נטוי</td></tr>
+<tr class="st"><td class="c"><span class="m">90°</span></td><td class="c"><span class="m">0</span></td><td class="c"><span class="m">0</span></td><td>המלצר; כוח המשיכה בתנועה אופקית</td></tr>
+<tr class="st"><td class="c"><span class="m">180°</span></td><td class="c"><span class="m">−1</span></td><td class="c"><span class="m">−<i>F d</i></span></td><td>חיכוך, בלימה</td></tr>
+</table>
+<p class="small st">שלושת המקרים של השקף הקודם הם בסך הכול שלוש זוויות: 0, 90 ו־180 מעלות.</p>
+</section>
+
+<section class="slide" data-t="עבודה כאינטגרל">
+  <h2>ומה אם הכוח משתנה בדרך? עבודה כאינטגרל</h2>
+<div class="cols"><div>
+<p>מחלקים את הדרך לחתיכות קטנות מאוד, באורך <span class="m"><i>dx</i></span>. בחתיכה כל כך קטנה הכוח כמעט לא משתנה:</p>
+<div class="mline"><i>dW</i> = <i>F</i>(<i>x</i>) <i>dx</i></div>
+<p class="st">העבודה כולה היא סכום כל החתיכות — וזה האינטגרל:</p>
+<div class="mline st"><i>W</i> = <span class="intg"><svg class="isvg" viewBox="0 0 30 100" aria-hidden="true"><path d="M27 9 C24 1 15 1 14.5 14 L12.5 86 C12 99 4 100 2.5 91" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg><span class="lims"><i><i>x</i><sub>2</sub></i><i><i>x</i><sub>1</sub></i></span></span> <i>F</i>(<i>x</i>) <i>dx</i></div>
+<div class="box gold st"><p>בגרף של כוח מול מקום, העבודה היא <b>השטח מתחת לעקומה</b>. כוח קבוע? השטח הוא מלבן, <span class="m"><i>F</i> · <i>d</i></span>, וחזרנו בדיוק להגדרה.</p></div>
+</div><div class="fig" style="flex:.75">
+<svg viewBox="0 0 380 280" width="380">
+<line x1="40" y1="240" x2="365" y2="240" style="stroke:#0F2E4C;stroke-width:2"/>
+<line x1="40" y1="240" x2="40" y2="15" style="stroke:#0F2E4C;stroke-width:2"/>
+<path d="M80,240 L80,170 C140,150 200,70 320,60 L320,240 Z" style="fill:rgba(201,162,39,.30)"/>
+<path d="M80,170 C140,150 200,70 320,60" style="fill:none;stroke:#B8482C;stroke-width:3.5"/>
+<rect x="196" y="96" width="16" height="144" style="fill:rgba(184,72,44,.55);stroke:#B8482C"/>
+<text x="204" y="260" text-anchor="middle" class="lt" style="fill:#B8482C;font-size:20px">dx</text>
+<text x="80" y="262" text-anchor="middle" class="lt" style="fill:#0F2E4C;font-size:18px">x₁</text>
+<text x="320" y="262" text-anchor="middle" class="lt" style="fill:#0F2E4C;font-size:18px">x₂</text>
+<text x="360" y="232" text-anchor="end" style="fill:#0F2E4C;font-size:16px">מקום</text>
+<text x="48" y="20" style="fill:#0F2E4C;font-size:16px">כוח</text>
+<text x="150" y="215" text-anchor="middle" style="fill:#7a5f0c;font-size:17px;font-weight:700">W</text>
+</svg></div></div>
+</section>
+
+<section class="slide" data-t="מה זה dW">
+  <h2>מה זה בדיוק <span class="m"><i>dW</i></span>?</h2>
+<div class="box"><p><span class="m"><i>dW</i></span> היא <b>העבודה שנעשית בתזוזה קטנה מאוד</b>, <span class="m"><i>dx</i></span>. האות <span class="m"><i>d</i></span> לא מוכפלת ב־<span class="m"><i>W</i></span>: היא אומרת "חתיכה קטנה מאוד של".</p></div>
+<div class="steps">
+<div><span class="he">עבודה בחתיכה קטנה</span><div class="mline"><i>dW</i> = <i>F</i> cos <i>θ</i> <i>dx</i></div></div><div class="st"><span class="he">בכתיב וקטורי</span><div class="mline"><i>dW</i> = <span class="vec"><i>F</i></span> · <i>d</i><span class="vec"><i>r</i></span></div></div><div class="st"><span class="he">סוכמים את כל החתיכות</span><div class="mline"><i>W</i> = <span class="intg"><svg class="isvg" viewBox="0 0 30 100" aria-hidden="true"><path d="M27 9 C24 1 15 1 14.5 14 L12.5 86 C12 99 4 100 2.5 91" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg><span class="lims"><i></i><i></i></span></span> <i>dW</i></div></div>
+</div>
+<div class="box terra st"><p><b>שימו לב:</b> <span class="m"><i>dW</i></span> הוא לא שינוי של משהו. אין "עבודה של מצב" שמשתנה בחתיכה קטנה — יש רק עבודה שנעשית בה. בתרמודינמיקה יסמנו אותה לפעמים באות אחרת, בדיוק בגלל זה. נחזור לזה ביום שני.</p></div>
+</section>
+
+<section class="slide" data-t="בעיה 1">
+  <h2><span class="tag">בעיה 1</span>בעיה 1 · מרימים ארגז</h2>
+<div class="cols"><div>
+<p>מרימים ארגז של 5.0 קילוגרם לגובה 2.0 מטרים במהירות קבועה. מה העבודה של היד? של כוח המשיכה? והעבודה הכוללת?</p>
+<p class="st"><b>הנוסחה:</b></p><div class="mline st"><i>W</i> = <i>F d</i> cos <i>θ</i></div>
+<div class="st"><div class="dat"><div class="dr"><span class="he">מסה</span><span class="fx">m = 5.0 kg</span></div><div class="dr"><span class="he">גובה</span><span class="fx">d = 2.0 m</span></div><div class="dr"><span class="he">תאוצת הכובד</span><span class="fx">g = 9.8 m/s<sup>2</sup></span></div><div class="dr"><span class="he">זווית היד</span><span class="fx">θ = 0°</span></div><div class="dr"><span class="he">זווית המשקל</span><span class="fx">θ = 180°</span></div></div></div>
+</div><div class="fig" style="flex:.45"><svg viewBox="0 0 200 260" width="200">
+<line x1="10" y1="240" x2="190" y2="240" style="stroke:#7b8794;stroke-width:3"/>
+<rect x="65" y="110" width="70" height="60" style="fill:#0F2E4C"/><text x="100" y="146" text-anchor="middle" style="fill:#fff;font-size:18px;font-weight:700">5.0 kg</text>
+<line x1="100" y1="110" x2="100" y2="40" style="stroke:#2E6F40;stroke-width:5"/><polygon points="91,44 109,44 100,26" style="fill:#2E6F40"/>
+<line x1="100" y1="170" x2="100" y2="225" style="stroke:#B8482C;stroke-width:5"/><polygon points="91,221 109,221 100,238" style="fill:#B8482C"/>
+<text x="112" y="62" style="fill:#2E6F40;font-size:16px;font-weight:700">היד</text><text x="112" y="215" class="lt" style="fill:#B8482C;font-size:20px">mg</text>
+<line x1="170" y1="235" x2="170" y2="120" style="stroke:#5d6b7a;stroke-width:2"/><polygon points="164,124 176,124 170,110" style="fill:#5d6b7a"/>
+<text x="178" y="180" class="lt" style="fill:#5d6b7a;font-size:18px">d</text></svg></div></div>
+</section>
+
+<section class="slide" data-t="בעיה 1 פתרון">
+  <h2>בעיה 1 · הפתרון</h2>
+<div class="steps"><div><span class="he">מהירות קבועה: כוח היד שווה למשקל</span><div class="mline"><i>F</i> = <i>mg</i> = 5.0 × 9.8 = 49 N</div></div><div class="st"><span class="he">עבודת היד, זווית אפס</span><div class="mline"><i>W</i><sub>hand</sub> = 49 N × 2.0 m × cos 0°</div></div><div class="st"><span class="he">מחשבים</span><div class="mline"><i>W</i><sub>hand</sub> = +98 J</div></div><div class="st"><span class="he">עבודת המשקל, זווית 180</span><div class="mline"><i>W</i><sub>grav</sub> = 49 N × 2.0 m × cos 180°</div></div><div class="st"><span class="he">מחשבים</span><div class="mline"><i>W</i><sub>grav</sub> = −98 J</div></div><div class="st"><span class="he">העבודה הכוללת</span><div class="mline" style="color:#B8482C;font-weight:700"><i>W</i><sub>net</sub> = 98 − 98 = 0</div></div></div><p class="small st">והמהירות באמת לא השתנתה — בדיוק כמו שמשפט העבודה והאנרגיה דורש.</p>
+</section>
+
+<section class="slide" data-t="בעיה 2">
+  <h2><span class="tag">בעיה 2</span>בעיה 2 · דוחפים ארגז על הרצפה</h2>
+<div class="cols"><div>
+<p>דוחפים ארגז של 10 קילוגרם 5.0 מטרים על הרצפה, בכוח אופקי של 30 ניוטון ובמהירות קבועה. מה העבודה של כל אחד מהכוחות: הדחיפה, החיכוך, המשקל והרצפה?</p>
+<p class="st"><b>הנוסחה:</b></p><div class="mline st"><i>W</i> = <i>F d</i> cos <i>θ</i></div>
+<div class="st"><div class="dat"><div class="dr"><span class="he">מסה</span><span class="fx">m = 10 kg</span></div><div class="dr"><span class="he">מרחק</span><span class="fx">d = 5.0 m</span></div><div class="dr"><span class="he">הדחיפה, באותו כיוון</span><span class="fx">F = 30 N,  θ = 0°</span></div><div class="dr"><span class="he">החיכוך, נגד התנועה</span><span class="fx">θ = 180°</span></div><div class="dr"><span class="he">המשקל והרצפה, ניצבים</span><span class="fx">θ = 90°</span></div></div></div>
+</div><div class="fig" style="flex:.55"><svg viewBox="0 0 300 220" width="300">
+<line x1="10" y1="170" x2="290" y2="170" style="stroke:#7b8794;stroke-width:3"/>
+<rect x="110" y="110" width="80" height="60" style="fill:#0F2E4C"/>
+<line x1="40" y1="140" x2="105" y2="140" style="stroke:#2E6F40;stroke-width:5"/><polygon points="101,131 101,149 116,140" style="fill:#2E6F40"/>
+<line x1="190" y1="165" x2="240" y2="165" style="stroke:#B8482C;stroke-width:4"/><polygon points="236,158 236,172 248,165" style="fill:#B8482C" transform="rotate(180 242 165)"/>
+<line x1="150" y1="110" x2="150" y2="60" style="stroke:#5d6b7a;stroke-width:4"/><polygon points="143,64 157,64 150,50" style="fill:#5d6b7a"/>
+<line x1="150" y1="170" x2="150" y2="210" style="stroke:#5d6b7a;stroke-width:4"/>
+<text x="45" y="128" style="fill:#2E6F40;font-size:15px;font-weight:700">דחיפה</text><text x="200" y="195" style="fill:#B8482C;font-size:15px;font-weight:700">חיכוך</text>
+</svg></div></div>
+</section>
+
+<section class="slide" data-t="בעיה 2 פתרון">
+  <h2>בעיה 2 · הפתרון</h2>
+<div class="steps"><div><span class="he">הדחיפה</span><div class="mline"><i>W</i><sub>push</sub> = 30 N × 5.0 m × cos 0° = +150 J</div></div><div class="st"><span class="he">מהירות קבועה: החיכוך שווה לדחיפה</span><div class="mline"><i>f</i> = 30 N</div></div><div class="st"><span class="he">החיכוך</span><div class="mline"><i>W</i><sub>fric</sub> = 30 N × 5.0 m × cos 180° = −150 J</div></div><div class="st"><span class="he">המשקל של הארגז</span><div class="mline"><i>mg</i> = 10 × 9.8 = 98 N</div></div><div class="st"><span class="he">עבודת המשקל</span><div class="mline"><i>W</i><sub>grav</sub> = 98 N × 5.0 m × cos 90° = 0</div></div><div class="st"><span class="he">הרצפה</span><div class="mline"><i>W</i><sub>N</sub> = 98 N × 5.0 m × cos 90° = 0</div></div><div class="st"><span class="he">הכוללת</span><div class="mline" style="color:#B8482C;font-weight:700"><i>W</i><sub>net</sub> = 150 − 150 + 0 + 0 = 0</div></div></div><p class="small st">ה־150 ג׳אול של הדחיפה לא נעלמו: החיכוך הפך אותם לחום ברצפה ובארגז.</p>
+</section>
+
+<section class="slide" data-t="בעיה 3">
+  <h2><span class="tag">בעיה 3</span>בעיה 3 · מושכים מזחלת בחבל נטוי</h2>
+<div class="cols"><div>
+<p>מושכים מזחלת 10 מטרים על שלג, בחבל שנטוי 30 מעלות מעל האופק. המתיחות בחבל 50 ניוטון. מה העבודה של החבל? ומה עושה החלק האנכי של הכוח?</p>
+<p class="st"><b>הנוסחה:</b></p><div class="mline st"><i>W</i> = <i>F d</i> cos <i>θ</i></div>
+<div class="st"><div class="dat"><div class="dr"><span class="he">כוח</span><span class="fx">F = 50 N</span></div><div class="dr"><span class="he">מרחק</span><span class="fx">d = 10 m</span></div><div class="dr"><span class="he">זווית</span><span class="fx">θ = 30°</span></div><div class="dr"><span class="he">ערכים ידועים</span><span class="fx">cos 30° = 0.866,  sin 30° = 0.500</span></div></div></div>
+</div><div class="fig" style="flex:.6"><svg viewBox="0 0 320 220" width="320">
+<line x1="10" y1="180" x2="310" y2="180" style="stroke:#7b8794;stroke-width:3"/>
+<path d="M60,150 L160,150 Q175,150 180,165 L180,175 L60,175 Z" style="fill:#0F2E4C"/>
+<line x1="180" y1="158" x2="290" y2="94" style="stroke:#B8482C;stroke-width:4"/><polygon points="283,86 298,90 290,103" style="fill:#B8482C"/>
+<line x1="180" y1="158" x2="300" y2="158" style="stroke:#5d6b7a;stroke-width:1.5;stroke-dasharray:5 4"/>
+<path d="M225,158 A45,45 0 0,0 219,136" style="fill:none;stroke:#C9A227;stroke-width:2.5"/>
+<text x="232" y="150" style="fill:#8a6d10;font-size:18px">30°</text><text x="255" y="85" style="fill:#B8482C;font-size:18px">50 N</text>
+</svg></div></div>
+</section>
+
+<section class="slide" data-t="בעיה 3 פתרון">
+  <h2>בעיה 3 · הפתרון</h2>
+<div class="steps"><div><span class="he">הנוסחה</span><div class="mline"><i>W</i> = <i>F d</i> cos <i>θ</i></div></div><div class="st"><span class="he">מציבים</span><div class="mline"><i>W</i> = 50 N × 10 m × cos 30°</div></div><div class="st"><span class="he">מכפילים את הגדלים</span><div class="mline"><i>W</i> = 500 J × cos 30°</div></div><div class="st"><span class="he">מציבים את הקוסינוס</span><div class="mline"><i>W</i> = 500 J × 0.866</div></div><div class="st"><span class="he">מחשבים</span><div class="mline" style="color:#B8482C;font-weight:700"><i>W</i> = 433 J</div></div><div class="st"><span class="he">והרכיב האנכי</span><div class="mline"><i>F</i> sin 30° = 50 N × 0.500 = 25 N</div></div></div><div class="box gold st"><p>הרכיב האנכי, 25 ניוטון, ניצב לתנועה ולא עושה עבודה. הוא רק מרים קצת את המזחלת ומקטין את הלחץ שלה על השלג. 67 הג׳אול "החסרים" לא הלכו לשום מקום — הם פשוט לא הושקעו.</p></div>
+</section>
+
+<section class="slide" data-t="בעיה 4">
+  <h2><span class="tag">בעיה 4</span>בעיה 4 · גולשים במדרון</h2>
+<div class="cols"><div>
+<p>גוש של 2.0 קילוגרם מחליק 3.0 מטרים במורד מדרון חלק, בשיפוע של 30 מעלות. מה העבודה של כוח המשיכה? ובאיזו מהירות יגיע הגוש לתחתית, אם התחיל ממנוחה?</p>
+<p class="st"><b>הנוסחאות:</b></p><div class="mline st"><i>W</i> = <i>F d</i> cos <i>θ</i> &nbsp;&nbsp;&nbsp; <i>W</i><sub>net</sub> = Δ<i>E</i><sub>k</sub></div>
+<div class="st"><div class="dat"><div class="dr"><span class="he">מסה</span><span class="fx">m = 2.0 kg</span></div><div class="dr"><span class="he">מרחק לאורך המדרון</span><span class="fx">d = 3.0 m</span></div><div class="dr"><span class="he">שיפוע המדרון</span><span class="fx">30°</span></div><div class="dr"><span class="he">הזווית בין המשקל לתנועה</span><span class="fx">θ = 90° − 30° = 60°</span></div><div class="dr"><span class="he">חיכוך</span><span class="fx">f = 0</span></div></div></div>
+</div><div class="fig" style="flex:.6"><svg viewBox="0 0 320 240" width="320">
+<polygon points="20,210 300,210 20,48" style="fill:#e6ddcc"/>
+<rect x="88" y="72" width="40" height="30" transform="rotate(30 108 87)" style="fill:#0F2E4C"/>
+<line x1="108" y1="95" x2="108" y2="160" style="stroke:#B8482C;stroke-width:4"/><polygon points="101,156 115,156 108,170" style="fill:#B8482C"/>
+<text x="116" y="150" class="lt" style="fill:#B8482C;font-size:20px">mg</text>
+<line x1="130" y1="120" x2="200" y2="160" style="stroke:#2E6F40;stroke-width:3"/><polygon points="195,150 206,165 190,163" style="fill:#2E6F40"/>
+<text x="250" y="200" style="fill:#8a6d10;font-size:18px">30°</text><text x="172" y="128" class="lt" style="fill:#2E6F40;font-size:20px">d</text>
+</svg></div></div>
+</section>
+
+<section class="slide" data-t="בעיה 4 פתרון">
+  <h2>בעיה 4 · הפתרון</h2>
+<div class="steps"><div><span class="he">עבודת המשקל</span><div class="mline"><i>W</i> = <i>mg d</i> cos 60°</div></div><div class="st"><span class="he">מציבים</span><div class="mline"><i>W</i> = 2.0 × 9.8 × 3.0 × 0.500</div></div><div class="st"><span class="he">מחשבים</span><div class="mline" style="color:#B8482C;font-weight:700"><i>W</i> = 29.4 J</div></div><div class="st"><span class="he">בדיקה: הגובה שירד</span><div class="mline"><i>h</i> = <i>d</i> sin 30° = 3.0 × 0.500 = 1.5 m</div></div><div class="st"><span class="he">ואז</span><div class="mline"><i>mgh</i> = 2.0 × 9.8 × 1.5 = 29.4 J ✓</div></div><div class="st"><span class="he">משפט העבודה והאנרגיה</span><div class="mline">29.4 J = ½ × 2.0 kg × <i>v</i><sup>2</sup></div></div><div class="st"><span class="he">מכפילים ½ ב־2.0</span><div class="mline">29.4 J = 1.0 kg × <i>v</i><sup>2</sup></div></div><div class="st"><span class="he">מחלקים ב־1.0 kg</span><div class="mline"><i>v</i><sup>2</sup> = 29.4 m<sup>2</sup>/s<sup>2</sup></div></div><div class="st"><span class="he">מוציאים שורש</span><div class="mline" style="color:#B8482C;font-weight:700"><i>v</i> = 5.4 m/s</div></div></div>
+</section>
+
+<section class="slide" data-t="בעיה 5">
+  <h2><span class="tag">בעיה 5</span>בעיה 5 · אתגר: כוח משתנה — מותחים קפיץ</h2>
+<div class="cols"><div>
+<p>מותחים קפיץ לאט, מאורכו הטבעי ועד 10 סנטימטרים. הכוח שצריך גדל עם המתיחה: <span class="m"><i>F</i> = <i>kx</i></span>, וקבוע הקפיץ 200 ניוטון למטר. כמה עבודה השקענו?</p>
+<p class="st"><b>הנוסחה:</b> הכוח משתנה, אז אינטגרל:</p><div class="mline st"><i>W</i> = <span class="intg"><svg class="isvg" viewBox="0 0 30 100" aria-hidden="true"><path d="M27 9 C24 1 15 1 14.5 14 L12.5 86 C12 99 4 100 2.5 91" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg><span class="lims"><i><i>x</i></i><i>0</i></span></span> <i>F</i>(<i>x</i>) <i>dx</i></div>
+<div class="st"><div class="dat"><div class="dr"><span class="he">קבוע הקפיץ</span><span class="fx">k = 200 N/m</span></div><div class="dr"><span class="he">המתיחה הסופית</span><span class="fx">x = 0.10 m</span></div><div class="dr"><span class="he">אינטגרל של חזקה</span><span class="fx">∫ x dx = ½ x<sup>2</sup></span></div></div></div>
+</div><div class="fig" style="flex:.55"><svg viewBox="0 0 300 240" width="300">
+<line x1="40" y1="200" x2="285" y2="200" style="stroke:#0F2E4C;stroke-width:2"/><line x1="40" y1="200" x2="40" y2="15" style="stroke:#0F2E4C;stroke-width:2"/>
+<polygon points="40,200 240,200 240,50" style="fill:rgba(201,162,39,.35)"/><line x1="40" y1="200" x2="240" y2="50" style="stroke:#B8482C;stroke-width:3"/>
+<text x="240" y="222" text-anchor="middle" style="fill:#0F2E4C;font-size:16px">0.10 m</text><text x="248" y="55" style="fill:#B8482C;font-size:16px">20 N</text>
+<text x="280" y="192" text-anchor="end" style="fill:#0F2E4C;font-size:15px">מתיחה</text><text x="48" y="20" style="fill:#0F2E4C;font-size:15px">כוח</text>
+</svg></div></div>
+</section>
+
+<section class="slide" data-t="בעיה 5 פתרון">
+  <h2>בעיה 5 · הפתרון, ובדיקה בגרף</h2>
+<div class="steps"><div><span class="he">מציבים את הכוח</span><div class="mline"><i>W</i> = <span class="intg"><svg class="isvg" viewBox="0 0 30 100" aria-hidden="true"><path d="M27 9 C24 1 15 1 14.5 14 L12.5 86 C12 99 4 100 2.5 91" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg><span class="lims"><i>0.10</i><i>0</i></span></span> <i>kx</i> <i>dx</i></div></div><div class="st"><span class="he">הקבוע יוצא מהאינטגרל</span><div class="mline"><i>W</i> = <i>k</i> <span class="intg"><svg class="isvg" viewBox="0 0 30 100" aria-hidden="true"><path d="M27 9 C24 1 15 1 14.5 14 L12.5 86 C12 99 4 100 2.5 91" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg><span class="lims"><i>0.10</i><i>0</i></span></span> <i>x</i> <i>dx</i></div></div><div class="st"><span class="he">מבצעים את האינטגרל</span><div class="mline"><i>W</i> = <i>k</i> <span class="evb"><span class="br">[</span><span class="in">½ <i>x</i><sup>2</sup></span><span class="br">]</span><span class="lims"><i>0.10</i><i>0</i></span></span></div></div><div class="st"><span class="he">מציבים גבולות</span><div class="mline"><i>W</i> = ½ <i>k</i> [(0.10 m)<sup>2</sup> − 0<sup>2</sup>]</div></div><div class="st"><span class="he">מציבים את קבוע הקפיץ</span><div class="mline"><i>W</i> = ½ × 200 N/m × 0.010 m<sup>2</sup></div></div><div class="st"><span class="he">מחשבים</span><div class="mline" style="color:#B8482C;font-weight:700"><i>W</i> = 1.0 J</div></div><div class="st"><span class="he">בדיקה: שטח המשולש</span><div class="mline">½ × 0.10 m × 20 N = 1.0 J ✓</div></div></div><p class="small st">הכוח הסופי הוא 20 ניוטון, אבל העבודה היא חצי מ"כוח סופי כפול מרחק" — כי בהתחלה כמעט לא היה צריך כוח. אותו חצי כמו באנרגיה הקינטית.</p>
+</section>
+
+<!-- 8 poll A -->
+<section class="slide" data-t="הצבעה א">
+  <h2><span class="tag">הצבעה א</span>המלצר</h2>
+  <div class="cols">
+    <div>
+      <p>מלצר מחזיק מגש של 2.0 קילוגרם בגובה קבוע, והולך איתו 10 מטרים במהירות קבועה. כמה עבודה עושה היד שלו על המגש?</p>
+      <div class="opts">
+        <div class="opt"><b>א</b><span class="m">196 J</span></div>
+        <div class="opt"><b>ב</b><span class="m">20 J</span></div>
+        <div class="opt"><b>ג</b><span>אפס</span></div>
+        <div class="opt"><b>ד</b><span>תלוי במהירות ההליכה</span></div>
+      </div>
+      <p class="vote st">כל אחד מצביע לבד. אחר כך: שתי דקות עם השכן, והצבעה חוזרת.</p>
+    </div>
+    <div class="fig" style="flex:.55">
+      <svg viewBox="0 0 280 240" width="280">
+        <rect x="70" y="80" width="140" height="10" style="fill:#C9A227"/>
+        <line x1="140" y1="90" x2="140" y2="150" style="stroke:#0F2E4C;stroke-width:6"/>
+        <line x1="140" y1="80" x2="140" y2="25" style="stroke:#2E6F40;stroke-width:5"/>
+        <polygon points="131,28 149,28 140,12" style="fill:#2E6F40"/>
+        <text x="155" y="40" style="fill:#2E6F40;font-size:18px;font-weight:700">כוח היד</text>
+        <line x1="40" y1="200" x2="230" y2="200" style="stroke:#5d6b7a;stroke-width:3"/>
+        <polygon points="228,192 228,208 244,200" style="fill:#5d6b7a"/>
+        <text x="140" y="228" text-anchor="middle" style="fill:#5d6b7a;font-size:18px;font-weight:700">כיוון ההליכה</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 9 poll A answer + hook answer -->
+<section class="slide" data-t="תשובה א">
+  <h2>המלצר, והמזוודה של דנה</h2>
+  <div class="box green"><p><b>המלצר: אפס.</b> כוח היד אנכי, התנועה אופקית. אין רכיב של הכוח בכיוון התנועה.</p></div>
+  <div class="box gold st"><p><b>דנה: גם אפס.</b> המזוודה לא זזה, אז המרחק אפס. יואב עשה 29.4 ג׳אול.</p></div>
+  <div class="box terra st"><p><b>אז למה לדנה כואבות הידיים?</b> השרירים שלה מתכווצים ומשתחררים בלי הפסקה ושורפים אנרגיה כימית. האנרגיה הזאת הופכת לחום בגוף שלה, לא לעבודה על המזוודה.</p></div>
+  <p class="small st">"עבודה" בפיזיקה היא לא "מאמץ". היא העברה של אנרגיה בעזרת כוח שמזיז משהו.</p>
+</section>
+
+<!-- 10 divider -->
+<section class="slide divider" data-t="חלק 2">
+  <p class="k">חלק 2</p><h2>אנרגיה ושימורה</h2><p>לאן הלכו 29.4 הג׳אול של יואב?</p>
+</section>
+
+<!-- 11 PE KE -->
+<section class="slide" data-t="פוטנציאלית וקינטית">
+  <h2>שתי צורות של אנרגיה מכנית</h2>
+  <div class="cols" style="align-items:flex-start">
+    <div class="box">
+      <p><b>אנרגיה פוטנציאלית</b>: אנרגיה שנאגרה בגוף שהרימו לגובה. היא בדיוק העבודה שהשקיעו בהרמה.</p>
+      <div class="mline"><i>E</i><sub>p</sub> = <i>m g h</i></div>
+      <p class="small">הספר על המדף: 2.0 × 9.8 × 1.5 = 29.4 ג׳אול.</p>
+    </div>
+    <div class="box st">
+      <p><b>אנרגיה קינטית</b>: אנרגיה של גוף בתנועה.</p>
+      <div class="mline"><i>E</i><sub>k</sub> = <span class="frac"><span>1</span><span>2</span></span><i>m v</i><sup>2</sup></div>
+      <p class="small">בדיקת יחידות:</p>
+      <div class="mline" style="font-size:26px">kg · (m/s)<sup>2</sup> = (kg·m/s<sup>2</sup>)·m = N·m = J</div>
+    </div>
+  </div>
+  <p style="margin-top:6px"><a class="simbtn" style="background:#0F2E4C;color:#fff;font-size:20px;padding:6px 16px" href="#50">העשרה: מאיפה בא החצי</a></p>
+</section>
+
+<!-- 12 sim tab1 -->
+<section class="slide" data-t="סימולטור: נפילה">
+  <h2>לפני שמשחררים: מה יראו העמודות?</h2>
+  <div class="cols">
+    <div>
+      <p>מרימים משקולת של 2.0 קילוגרם לגובה 5.0 מטר, ומשחררים.</p>
+      <div class="box gold"><p>כל אחד כותב על דף: כשהמשקולת <b>באמצע הדרך</b> למטה, כמה ג׳אול יש בכל עמודה?</p></div>
+      <p class="small st">פוטנציאלית 49, קינטית 49, הסכום 98. בכל רגע, לא רק באמצע.</p>
+      <a class="simbtn" href="עבודה_ואנרגיה_סימולטור.html?tab=1" target="_blank">לסימולטור, לשונית 1</a>
+    </div>
+    <div class="fig" style="flex:.5">
+      <svg viewBox="0 0 240 300" width="240">
+        <line x1="20" y1="280" x2="220" y2="280" style="stroke:#7b8794;stroke-width:4"/>
+        <rect x="100" y="30" width="44" height="44" style="fill:#0F2E4C"/>
+        <line x1="122" y1="80" x2="122" y2="270" style="stroke:#5d6b7a;stroke-width:2;stroke-dasharray:6 6"/>
+        <line x1="60" y1="52" x2="60" y2="280" style="stroke:#C9A227;stroke-width:2"/>
+        <text x="54" y="170" text-anchor="end" style="fill:#8a6d10;font-size:20px;font-weight:700">5.0 m</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 13 conservation example -->
+<section class="slide" data-t="שימור אנרגיה">
+  <h2>שימור אנרגיה: באיזו מהירות היא פוגעת ברצפה?</h2>
+  <p>בלי חיכוך באוויר, הסכום של שתי האנרגיות לא משתנה. למעלה הכול פוטנציאלי, למטה הכול קינטי:</p>
+  <div class="steps">
+    <div><span class="he">השוויון</span><div class="mline"><i>m g h</i> = <span class="frac"><span>1</span><span>2</span></span><i>m v</i><sup>2</sup></div></div>
+    <div class="st"><span class="he">מצמצמים את המסה</span><div class="mline"><i>g h</i> = <span class="frac"><span>1</span><span>2</span></span><i>v</i><sup>2</sup></div></div>
+    <div class="st"><span class="he">מבודדים את המהירות</span><div class="mline"><i>v</i> = <span class="sqr"><svg viewBox="0 0 14 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 17 L3.5 15 L7.5 29 L13.5 0.8" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><span class="rad2">2<i>gh</i></span></span></div></div>
+    <div class="st"><span class="he">מציבים</span><div class="mline"><i>v</i> = <span class="sqr"><svg viewBox="0 0 14 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 17 L3.5 15 L7.5 29 L13.5 0.8" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><span class="rad2">2 × 9.8 × 5.0</span></span> = <span class="sqr"><svg viewBox="0 0 14 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 17 L3.5 15 L7.5 29 L13.5 0.8" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><span class="rad2">98</span></span></div></div>
+    <div class="st"><span class="he">מחשבים</span><div class="mline"><i>v</i> = 9.9 m/s</div></div>
+  </div>
+  <p class="small st">המסה התבטלה: משקולת של 2 קילוגרם ושל 5 קילוגרם פוגעות באותה מהירות.</p>
+</section>
+
+<!-- 14 poll B -->
+<section class="slide" data-t="הצבעה ב">
+  <h2><span class="tag">הצבעה ב</span>נפילה או מגלשה</h2>
+  <div class="cols">
+    <div>
+      <p>שני כדורים זהים מתחילים מנוחה מאותו גובה. האחד נופל ישר למטה, השני מחליק במגלשה בלי חיכוך. מי מגיע למטה במהירות גדולה יותר?</p>
+      <div class="opts">
+        <div class="opt"><b>א</b>הכדור שנופל ישר</div>
+        <div class="opt"><b>ב</b>הכדור שבמגלשה</div>
+        <div class="opt"><b>ג</b>באותה מהירות</div>
+        <div class="opt"><b>ד</b>תלוי בשיפוע המגלשה</div>
+      </div>
+    </div>
+    <div class="fig" style="flex:.6">
+      <svg viewBox="0 0 320 260" width="320">
+        <line x1="10" y1="235" x2="310" y2="235" style="stroke:#7b8794;stroke-width:4"/>
+        <circle cx="50" cy="40" r="14" style="fill:#B8482C"/>
+        <line x1="50" y1="60" x2="50" y2="225" style="stroke:#B8482C;stroke-width:2;stroke-dasharray:6 6"/>
+        <polygon points="110,32 300,233 110,233" style="fill:#e6ddcc"/>
+        <circle cx="120" cy="22" r="14" style="fill:#0F2E4C"/>
+        <line x1="20" y1="40" x2="20" y2="233" style="stroke:#C9A227;stroke-width:2"/>
+        <text x="16" y="140" text-anchor="end" class="lt" style="fill:#8a6d10;font-size:24px">h</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 15 where does energy go -->
+<section class="slide" data-t="לאן הולכת האנרגיה">
+  <h2>ואחרי שהמשקולת פוגעת ברצפה?</h2>
+  <div class="cols">
+    <div>
+      <p>האנרגיה הקינטית לא נעלמת. היא הופכת לחום (הרצפה והמשקולת מתחממות מעט), לקול ולעיוות.</p>
+      <div class="box gold st"><p><b>אנרגיה לא נוצרת ולא נעלמת. היא עוברת ממקום למקום ומצורה לצורה.</b></p></div>
+      <p class="st">ויש בדיוק שתי דרכים להעביר אנרגיה מגוף לגוף:</p>
+      <ul class="st"><li><b>עבודה</b>: כוח שמזיז משהו. זה השיעור של היום.</li><li><b>חום</b>: מעבר בגלל הפרש טמפרטורות. בעוד שבועיים.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 16 divider -->
+<section class="slide divider" data-t="חלק 3">
+  <p class="k">חלק 3</p><h2>מערכת, סביבה וסימן</h2><p>מי מקבל את האנרגיה, ומי נותן?</p>
+</section>
+
+<!-- 17 system -->
+<section class="slide" data-t="מערכת וסביבה">
+  <h2>מערכת וסביבה</h2>
+  <div class="cols">
+    <div>
+      <p><b>מערכת</b>: החלק של העולם שאנחנו חוקרים. אצלנו, כמעט תמיד, הגז שבתוך הכלי.</p>
+      <p class="st"><b>סביבה</b>: כל השאר. הבוכנה, המשקולות, האוויר שבחוץ.</p>
+      <p class="st">אנרגיה עוברת דרך הגבול שבין המערכת לסביבה, בעבודה או בחום.</p>
+    </div>
+    <div class="fig" style="flex:.8">
+      <svg viewBox="0 0 420 320" width="420">
+        <rect x="5" y="5" width="410" height="310" rx="14" style="fill:#fbf8f2;stroke:#d6cfc2"/>
+        <text x="400" y="35" text-anchor="end" style="fill:#5d6b7a;font-size:22px;font-weight:800">סביבה</text>
+        <rect x="140" y="110" width="140" height="170" style="fill:#d9e6f2"/>
+        <rect x="140" y="98" width="140" height="12" style="fill:#0F2E4C"/>
+        <path d="M136,60 L136,284 L284,284 L284,60" style="fill:none;stroke:#7b8794;stroke-width:5"/>
+        <rect x="128" y="104" width="164" height="188" rx="8" style="fill:none;stroke:#B8482C;stroke-width:3;stroke-dasharray:8 6"/>
+        <text x="210" y="200" text-anchor="middle" style="fill:#0F2E4C;font-size:26px;font-weight:800">מערכת</text>
+        <text x="210" y="230" text-anchor="middle" style="fill:#0F2E4C;font-size:18px">הגז</text>
+        <text x="300" y="300" style="fill:#B8482C;font-size:17px;font-weight:700">הגבול</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 18 sign -->
+<section class="slide" data-t="הסימן של w">
+  <h2>הסימן של העבודה — מנקודת המבט של המערכת</h2>
+  <div class="cols" style="align-items:stretch">
+    <div class="box green">
+      <p class="ok" style="font-size:30px">w &gt; 0</p>
+      <p>הסביבה עושה עבודה <b>על</b> המערכת. המערכת <b>מקבלת</b> אנרגיה.</p>
+      <p class="small">דוחסים את הגז.</p>
+    </div>
+    <div class="box terra st">
+      <p class="hl" style="font-size:30px">w &lt; 0</p>
+      <p>המערכת עושה עבודה על הסביבה. המערכת <b>מאבדת</b> אנרגיה.</p>
+      <p class="small">הגז מתפשט ודוחף את הבוכנה החוצה.</p>
+    </div>
+  </div>
+  <div class="box gold st"><p>בכימיה תמיד מסתכלים מצד המערכת: מה נכנס אליה בחיוב, מה יוצא ממנה בשלילה. בספרי פיזיקה ובמנועים לפעמים הפוך — לכן בכל שאלה כותבים במפורש: <b>העבודה על מי?</b></p></div>
+</section>
+
+<!-- 19 poll C -->
+<section class="slide" data-t="הצבעה ג">
+  <h2><span class="tag">הצבעה ג</span>המזרק</h2>
+  <div class="cols">
+    <div>
+      <p>אוטמים מזרק עם אוויר וטובלים אותו במים חמים. האוויר מתפשט ודוחף את הבוכנה החוצה. המערכת היא האוויר. מה הסימן של העבודה על המערכת?</p>
+      <div class="opts">
+        <div class="opt"><b>א</b>חיובי</div>
+        <div class="opt"><b>ב</b>שלילי</div>
+        <div class="opt"><b>ג</b>אפס, כי הלחץ לא השתנה</div>
+        <div class="opt"><b>ד</b>חיובי, כי המים החמים נתנו לו אנרגיה</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 divider -->
+<section class="slide divider" data-t="חלק 4">
+  <p class="k">חלק 4</p><h2>עבודת לחץ־נפח</h2><p>מה שגז יודע לעשות: לדחוף בוכנה</p>
+</section>
+
+<!-- 21 derivation -->
+<section class="slide" data-t="פיתוח: הכוח">
+  <h2>גז דוחף בוכנה: מהלחץ לכוח</h2>
+  <div class="cols">
+    <div>
+      <p>על הבוכנה, ששטחה <span class="m"><i>A</i></span>, לוחצת מבחוץ הסביבה בלחץ <span class="m"><i>P</i><sub>ext</sub></span>. מהקיץ, לחץ הוא כוח ליחידת שטח:</p>
+      <div class="mline"><i>P</i><sub>ext</sub> = <span class="frac"><span><i>F</i></span><span><i>A</i></span></span></div>
+      <p class="st">ולכן הכוח שהגז צריך להתגבר עליו:</p>
+      <div class="mline st"><i>F</i> = <i>P</i><sub>ext</sub> <i>A</i></div>
+      <p class="st">הגז מתפשט ומזיז את הבוכנה מרחק <span class="m"><i>d</i></span>. מהי העבודה?</p>
+    </div>
+    <div class="fig" style="flex:.7">
+      <svg viewBox="0 0 330 360" width="330">
+        <path d="M80,20 L80,330 L250,330 L250,20" style="fill:none;stroke:#7b8794;stroke-width:6"/>
+        <rect x="83" y="150" width="164" height="177" style="fill:#d9e6f2"/>
+        <rect x="83" y="100" width="164" height="50" style="fill:#f2d9cf"/>
+        <rect x="83" y="88" width="164" height="12" style="fill:#0F2E4C"/>
+        <rect x="83" y="150" width="164" height="3" style="fill:#0F2E4C;opacity:.35"/>
+        <g style="fill:#B8482C;stroke:#B8482C;stroke-width:3">
+          <line x1="125" y1="30" x2="125" y2="76"/><polygon points="117,72 133,72 125,86"/>
+          <line x1="165" y1="30" x2="165" y2="76"/><polygon points="157,72 173,72 165,86"/>
+          <line x1="205" y1="30" x2="205" y2="76"/><polygon points="197,72 213,72 205,86"/>
+        </g>
+        <text x="240" y="50" class="lt" style="fill:#B8482C;font-size:24px">P</text><text x="254" y="56" style="fill:#B8482C;font-size:15px">ext</text>
+        <line x1="275" y1="150" x2="275" y2="100" style="stroke:#0F2E4C;stroke-width:2"/>
+        <polygon points="268,104 282,104 275,92" style="fill:#0F2E4C"/>
+        <text x="286" y="132" class="lt" style="fill:#0F2E4C;font-size:24px">d</text>
+        <text x="165" y="250" text-anchor="middle" style="fill:#0F2E4C;font-size:22px;font-weight:800">גז</text>
+        <text x="40" y="96" text-anchor="end" class="lt" style="fill:#0F2E4C;font-size:22px">A</text>
+        <line x1="45" y1="94" x2="78" y2="94" style="stroke:#0F2E4C;stroke-width:1.5"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 22 derivation 2 -->
+<section class="slide" data-t="פיתוח: העבודה">
+  <h2>מהכוח לעבודה — שורה אחת בכל פעם</h2>
+  <p><span class="m"><i>W</i></span> היא העבודה שהגז עושה על הסביבה.</p>
+  <div class="steps">
+    <div><span class="he">עבודה היא כוח כפול דרך</span><div class="mline"><i>W</i> = <i>F d</i></div></div>
+    <div class="st"><span class="he">מציבים את הכוח</span><div class="mline"><i>W</i> = <i>P</i><sub>ext</sub> <i>A d</i></div></div>
+    <div class="st"><span class="he">שטח כפול גובה הוא נפח</span><div class="mline"><i>A d</i> = Δ<i>V</i></div></div>
+    <div class="st"><span class="he">מציבים את הנפח</span><div class="mline"><i>W</i> = <i>P</i><sub>ext</sub> Δ<i>V</i></div></div>
+    <div class="st"><span class="he">העבודה על המערכת — הפוכה בסימן</span><div class="mline" style="color:#B8482C;font-weight:700"><i>w</i> = −<i>W</i> = − <i>P</i><sub>ext</sub> Δ<i>V</i></div></div>
+  </div>
+  <div class="box gold st"><p>הלחץ שבנוסחה הוא <b>הלחץ החיצוני</b> — הלחץ שהבוכנה דוחפת נגדו — ולא הלחץ של הגז.</p></div>
+</section>
+
+<!-- 23 checks -->
+<section class="slide" data-t="בדיקת הסימן">
+  <h2>האם הנוסחה מתנהגת כמו שצריך?</h2>
+  <table class="t">
+    <tr><th>מה קורה</th><th>Δ<span class="m"><i>V</i></span></th><th><span class="m"><i>w</i></span></th><th>הגיוני?</th></tr>
+    <tr><td>הגז מתפשט</td><td class="c">חיובי</td><td class="c hl">שלילי</td><td>הגז נתן אנרגיה לסביבה</td></tr>
+    <tr class="st"><td>דוחסים את הגז</td><td class="c">שלילי</td><td class="c ok">חיובי</td><td>הסביבה נתנה אנרגיה לגז</td></tr>
+    <tr class="st"><td>הנפח לא משתנה</td><td class="c">אפס</td><td class="c">אפס</td><td>אין תזוזה, אין עבודה</td></tr>
+    <tr class="st"><td>התפשטות לתוך ריק</td><td class="c">חיובי</td><td class="c">אפס</td><td>אין נגד מה לדחוף: <span class="m"><i>P</i><sub>ext</sub> = 0</span></td></tr>
+  </table>
+  <p class="small st">שימו לב לשורה האחרונה: הגז התפשט — ולא עשה שום עבודה.</p>
+</section>
+
+<!-- 24 units -->
+<section class="slide" data-t="יחידות">
+  <h2>יחידות: מליטר·אטמוספרה לג׳אול</h2>
+  <p>בכימיה הלחץ באטמוספרות והנפח בליטרים, ולכן העבודה יוצאת בליטר·אטמוספרה. כדי לעבור לג׳אול:</p>
+  <div class="steps">
+    <div><span class="he">ליטר במטר מעוקב</span><div class="mline">1 L = 10<sup>−3</sup> m<sup>3</sup></div></div>
+    <div class="st"><span class="he">אטמוספרה בפסקל</span><div class="mline">1 atm = 101325 Pa = 101325 N/m<sup>2</sup></div></div>
+    <div class="st"><span class="he">כופלים</span><div class="mline">1 L·atm = 10<sup>−3</sup> m<sup>3</sup> × 101325 N/m<sup>2</sup></div></div>
+    <div class="st"><span class="he">מקבלים</span><div class="mline" style="color:#B8482C">1 L·atm = 101.3 J</div></div>
+  </div>
+  <p class="small st">אותו מספר מסתתר גם בקבוע הגזים: 8.314 חלקי 0.08206 שווה 101.3.</p>
+</section>
+
+<!-- 25 sim tab2 -->
+<section class="slide" data-t="סימולטור: בוכנה">
+  <h2>בוכנה ומשקולות</h2>
+  <div class="cols">
+    <div>
+      <p>בגז 4 אטמוספרות ונפח של ליטר אחד. על הבוכנה שש משקולות. מסירים את כולן בבת אחת, והלחץ החיצוני יורד לאטמוספרה אחת.</p>
+      <div class="box gold"><p>חיזוי, כל אחד לבד: לפי איזה לחץ מחשבים את העבודה — 4 אטמוספרות, 1 אטמוספרה, או הממוצע?</p></div>
+      <a class="simbtn" href="עבודה_ואנרגיה_סימולטור.html?tab=2" target="_blank">לסימולטור, לשונית 2</a>
+      <p class="small st">אטמוספרה אחת. העבודה היא השטח של המלבן שמתחת לקו הלחץ החיצוני: 1 × 3 = 3 ליטר·אטמוספרה.</p>
+    </div>
+    <div class="fig" style="flex:.8">
+      <svg viewBox="0 0 400 300" width="400">
+        <line x1="50" y1="260" x2="380" y2="260" style="stroke:#0F2E4C;stroke-width:2"/>
+        <line x1="50" y1="260" x2="50" y2="20" style="stroke:#0F2E4C;stroke-width:2"/>
+        <rect x="120" y="206" width="210" height="54" style="fill:rgba(184,72,44,.25)"/>
+        <line x1="120" y1="206" x2="330" y2="206" style="stroke:#B8482C;stroke-width:4"/>
+        <path d="M100,42 Q130,150 200,180 T380,215" style="fill:none;stroke:#5d6b7a;stroke-width:2;stroke-dasharray:6 5"/>
+        <circle cx="120" cy="45" r="7" style="fill:#C9A227"/><circle cx="330" cy="206" r="7" style="fill:#C9A227"/>
+        <line x1="120" y1="52" x2="120" y2="206" style="stroke:#B8482C;stroke-width:2;stroke-dasharray:4 4"/>
+        <text x="40" y="50" text-anchor="end" style="fill:#5d6b7a;font-size:17px">4</text>
+        <text x="40" y="211" text-anchor="end" style="fill:#5d6b7a;font-size:17px">1</text>
+        <text x="120" y="282" text-anchor="middle" style="fill:#5d6b7a;font-size:17px">1</text>
+        <text x="330" y="282" text-anchor="middle" style="fill:#5d6b7a;font-size:17px">4</text>
+        <text x="380" y="282" text-anchor="end" style="fill:#0F2E4C;font-size:16px;font-weight:700">V [L]</text>
+        <text x="58" y="22" style="fill:#0F2E4C;font-size:16px;font-weight:700">P [atm]</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 26 poll D -->
+<section class="slide" data-t="הצבעה ד">
+  <h2><span class="tag">הצבעה ד</span>איזה לחץ?</h2>
+  <p>גז בלחץ 5 אטמוספרות מתפשט נגד לחץ חיצוני קבוע של אטמוספרה אחת, מליטר אחד ל־5 ליטרים. מה <b>גודל</b> העבודה, בליטר·אטמוספרה?</p>
+  <div class="opts" style="max-width:900px">
+    <div class="opt"><b>א</b><span class="m">20</span></div>
+    <div class="opt"><b>ב</b><span class="m">4</span></div>
+    <div class="opt"><b>ג</b><span class="m">12</span></div>
+    <div class="opt"><b>ד</b><span class="m">0</span></div>
+  </div>
+</section>
+
+<!-- 27 break -->
+<section class="slide divider" data-t="הפסקה">
+  <p class="k"><span class="ltr" style="direction:ltr;unicode-bidi:isolate;display:inline-block">16:30–17:00</span></p><h2>הפסקה</h2><p>אחרי ההפסקה: מחשבים עבודה לבד, ואז בוכנה עם משקולת אמיתית.</p>
+</section>
+
+<!-- 28 divider -->
+<section class="slide divider" data-t="חלק 5">
+  <p class="k">חלק 5</p><h2>תרגול</h2><p>כל אחד לבד, ואז בזוגות</p>
+</section>
+
+<!-- 29 ex 1 -->
+<section class="slide" data-t="תרגיל 1">
+  <h2>תרגיל 1 — לבד, ארבע דקות</h2>
+  <div class="box"><p>(א) גז מתפשט מ־2.0 ליטר ל־5.0 ליטר נגד לחץ חיצוני קבוע של 1.5 אטמוספרות. מהי העבודה על הגז, בג׳אול?</p>
+  <p>(ב) גז נדחס מ־10.0 ליטר ל־4.0 ליטר בלחץ חיצוני קבוע של 2.0 אטמוספרות.</p>
+  <p>(ג) גז מתפשט מ־1.0 ליטר ל־3.0 ליטר לתוך תא ריק.</p></div>
+  <div class="steps">
+    <div class="st"><span class="he">(א)</span><div class="mline"><i>w</i> = −1.5 × (5.0 − 2.0) = −4.5 L·atm</div></div>
+    <div class="st"><span class="he">בג׳אול</span><div class="mline">−4.5 × 101.3 = −456 J</div></div>
+    <div class="st"><span class="he">(ב)</span><div class="mline"><i>w</i> = −2.0 × (4.0 − 10.0) = +12.0 L·atm = +1216 J</div></div>
+    <div class="st"><span class="he">(ג) אין נגד מה לדחוף</span><div class="mline"><i>P</i><sub>ext</sub> = 0 &nbsp;⟹&nbsp; <i>w</i> = 0</div></div>
+  </div>
+</section>
+
+<!-- 30 capstone -->
+<section class="slide" data-t="תרגיל 2">
+  <h2>תרגיל 2 — בזוגות: בוכנה עם משקולת</h2>
+  <div class="cols">
+    <div>
+      <p>בגליל גז, ומעליו בוכנה במסה של 10.0 קילוגרם ושטח של 50.0 סמ״ר. בחוץ אטמוספרה אחת. מחממים את הגז לאט, והבוכנה עולה 20.0 ס״מ.</p>
+      <p>(א) מהו הלחץ החיצוני שהגז דוחף נגדו, בפסקל?</p>
+      <p>(ב) מהו שינוי הנפח, בליטרים?</p>
+      <p>(ג) מהי העבודה על הגז, בג׳אול?</p>
+      <p>(ד) כמה מהעבודה של הגז הלכה להרמת הבוכנה, וכמה לדחיפת האוויר?</p>
+    </div>
+    <div class="fig" style="flex:.55">
+      <svg viewBox="0 0 330 340" width="330">
+        <path d="M60,20 L60,320 L220,320 L220,20" style="fill:none;stroke:#7b8794;stroke-width:6"/>
+        <rect x="63" y="150" width="154" height="167" style="fill:#d9e6f2"/>
+        <rect x="63" y="105" width="154" height="45" style="fill:#0F2E4C"/>
+        <text x="140" y="135" text-anchor="middle" style="fill:#fff;font-size:20px;font-weight:800">10.0 kg</text>
+        <g style="fill:#5d6b7a;stroke:#5d6b7a;stroke-width:3">
+          <line x1="100" y1="40" x2="100" y2="88"/><polygon points="93,84 107,84 100,98"/>
+          <line x1="140" y1="40" x2="140" y2="88"/><polygon points="133,84 147,84 140,98"/>
+          <line x1="180" y1="40" x2="180" y2="88"/><polygon points="173,84 187,84 180,98"/>
+        </g>
+        <text x="140" y="30" text-anchor="middle" style="fill:#5d6b7a;font-size:17px;font-weight:700">1.00 atm</text>
+        <line x1="245" y1="150" x2="245" y2="85" style="stroke:#B8482C;stroke-width:3"/>
+        <polygon points="238,90 252,90 245,76" style="fill:#B8482C"/>
+        <text x="250" y="128" style="fill:#B8482C;font-size:17px;font-weight:700">20.0 cm</text>
+        <text x="140" y="245" text-anchor="middle" style="fill:#0F2E4C;font-size:20px;font-weight:800">גז</text>
+        <text x="140" y="270" text-anchor="middle" style="fill:#0F2E4C;font-size:16px">50.0 cm²</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 31 capstone sol 1 -->
+<section class="slide" data-t="פתרון 2 א-ב">
+  <h2>פתרון — הלחץ החיצוני ושינוי הנפח</h2>
+  <div class="steps">
+    <div><span class="he">משקל הבוכנה</span><div class="mline"><i>mg</i> = 10.0 × 9.8 = 98.0 N</div></div>
+    <div class="st"><span class="he">השטח במטר רבוע</span><div class="mline"><i>A</i> = 50.0 cm<sup>2</sup> = 5.00×10<sup>−3</sup> m<sup>2</sup></div></div>
+    <div class="st"><span class="he">הלחץ שהבוכנה מוסיפה</span><div class="mline"><span class="frac"><span>98.0</span><span>5.00×10<sup>−3</sup></span></span> = 1.96×10<sup>4</sup> Pa</div></div>
+    <div class="st"><span class="he">(א) מוסיפים את האטמוספרה</span><div class="mline"><i>P</i><sub>ext</sub> = 1.013×10<sup>5</sup> + 0.196×10<sup>5</sup> = 1.209×10<sup>5</sup> Pa</div></div>
+    <div class="st"><span class="he">(ב) שטח כפול גובה</span><div class="mline">Δ<i>V</i> = 5.00×10<sup>−3</sup> × 0.200 = 1.00×10<sup>−3</sup> m<sup>3</sup> = 1.00 L</div></div>
+  </div>
+</section>
+
+<!-- 32 capstone sol 2 -->
+<section class="slide" data-t="פתרון 2 ג-ד">
+  <h2>פתרון — העבודה, ולאן היא הלכה</h2>
+  <div class="steps">
+    <div><span class="he">(ג) העבודה על הגז</span><div class="mline"><i>w</i> = −1.209×10<sup>5</sup> × 1.00×10<sup>−3</sup> = −121 J</div></div>
+    <div class="st"><span class="he">(ד) הרמת הבוכנה</span><div class="mline"><i>mgh</i> = 98.0 × 0.200 = 19.6 J</div></div>
+    <div class="st"><span class="he">דחיפת האוויר</span><div class="mline"><i>P</i><sub>atm</sub> Δ<i>V</i> = 1.013×10<sup>5</sup> × 1.00×10<sup>−3</sup> = 101.3 J</div></div>
+    <div class="st"><span class="he">בדיקה</span><div class="mline">19.6 + 101.3 = 120.9 J ✓</div></div>
+  </div>
+  <div class="box gold st"><p>הגז נתן 121 ג׳אול לסביבה: 16% הלכו לאנרגיה פוטנציאלית של הבוכנה, ו־84% לדחיפת האטמוספרה. עבודת לחץ־נפח ועבודה מכנית הן <b>אותה עבודה</b>.</p></div>
+</section>
+
+<!-- 33 teaser -->
+<section class="slide" data-t="לקראת יום שני">
+  <h2>לקראת יום שני: אותה התחלה, אותו סוף</h2>
+  <div class="cols">
+    <div>
+      <p>גז ב־4 אטמוספרות וליטר אחד מתפשט, בטמפרטורה קבועה, ל־4 ליטרים ואטמוספרה אחת.</p>
+      <p><b>בשלב אחד</b>, נגד אטמוספרה אחת:</p>
+      <div class="mline" style="font-size:27px">|<i>w</i>| = 1 × 3 = 3.0 L·atm</div>
+      <p class="st"><b>בשני שלבים</b>, קודם נגד 2 אטמוספרות עד 2 ליטרים, ואז נגד אטמוספרה אחת:</p>
+      <div class="mline st" style="font-size:27px">|<i>w</i>| = 2 × 1 + 1 × 2 = 4.0 L·atm</div>
+      <p class="hl st">אותה התחלה, אותו סוף — עבודה שונה. למה? ומה הכי הרבה שאפשר לקבל?</p>
+      <a class="simbtn st" href="עבודה_ואנרגיה_סימולטור.html?tab=3" target="_blank">לסימולטור, לשונית 3</a>
+    </div>
+  </div>
+</section>
+
+<!-- 34 retrieval -->
+<section class="slide" data-t="שליפה">
+  <h2>לפני הסיכום — שתי שורות על הדף</h2>
+  <div class="box gold"><p>1. מתי כוח עושה עבודה, ומתי לא? תנו דוגמה אחת לכל מקרה.</p></div>
+  <div class="box gold"><p>2. גז מתפשט. מה הסימן של העבודה על הגז, ולפי איזה לחץ מחשבים אותה?</p></div>
+  <p class="small">שתי דקות, כל אחד לבד.</p>
+</section>
+
+<!-- 35 summary -->
+<section class="slide" data-t="סיכום">
+  <h2>סיכום</h2>
+  <table class="t">
+    <tr><th>מושג</th><th>נוסחה</th><th>לזכור</th></tr>
+    <tr><td>עבודה מכנית</td><td class="c"><span class="m"><i>W</i> = <i>F d</i></span></td><td>רק הכוח שבכיוון התנועה</td></tr>
+    <tr><td>אנרגיה פוטנציאלית</td><td class="c"><span class="m"><i>E</i><sub>p</sub> = <i>mgh</i></span></td><td>העבודה שהושקעה בהרמה</td></tr>
+    <tr><td>אנרגיה קינטית</td><td class="c"><span class="m"><i>E</i><sub>k</sub> = ½ <i>mv</i><sup>2</sup></span></td><td>בלי חיכוך: הסכום נשמר</td></tr>
+    <tr><td>עבודת לחץ־נפח</td><td class="c"><span class="m"><i>w</i> = −<i>P</i><sub>ext</sub>Δ<i>V</i></span></td><td>הלחץ החיצוני; הסימן מצד המערכת</td></tr>
+    <tr><td>המרת יחידות</td><td class="c"><span class="m">1 L·atm = 101.3 J</span></td><td></td></tr>
+  </table>
+  <p class="small">ביום שני, עבודה ואנרגיה ב׳: עבודה כשטח מתחת לעקומה, תלות בדרך, והתהליך שנותן את העבודה הגדולה ביותר.</p>
+</section>
+
+
+<!-- 36 enrichment A -->
+<section class="slide" data-t="העשרה: המרחק">
+  <h2><span class="tag" style="background:#C9A227;color:#12181f">העשרה</span>מאיפה בא החצי? קודם כל — כמה דרך עבר הגוף</h2>
+  <div class="cols">
+    <div>
+      <p>כוח קבוע <span class="m"><i>F</i></span> פועל על גוף במסה <span class="m"><i>m</i></span> במשך זמן <span class="m"><i>t</i></span>.</p>
+      <div class="steps">
+        <div><span class="he">החוק השני של ניוטון</span><div class="mline"><i>F</i> = <i>m a</i></div></div>
+        <div class="st"><span class="he">תאוצה היא שינוי מהירות בזמן</span><div class="mline"><i>a</i> = <span class="frac"><span><i>v</i> − <i>v</i><sub>0</sub></span><span><i>t</i></span></span></div></div>
+        <div class="st"><span class="he">המרחק הוא שטח הטרפז</span><div class="mline"><i>d</i> = <span class="frac"><span><i>v</i><sub>0</sub> + <i>v</i></span><span>2</span></span> · <i>t</i></div></div>
+      </div>
+      <p class="small st">המהירות הממוצעת היא הממוצע של ההתחלה והסוף — רק כשהתאוצה קבועה.</p>
+    </div>
+    <div class="fig" style="flex:.75">
+      <svg viewBox="0 0 300 230" width="390">
+        <line x1="40" y1="190" x2="285" y2="190" style="stroke:#0F2E4C;stroke-width:2"/>
+        <line x1="40" y1="190" x2="40" y2="15" style="stroke:#0F2E4C;stroke-width:2"/>
+        <polygon points="40,190 40,140 250,45 250,190" style="fill:rgba(201,162,39,.35)"/>
+        <line x1="40" y1="140" x2="250" y2="45" style="stroke:#B8482C;stroke-width:3"/>
+        <line x1="40" y1="92" x2="250" y2="92" style="stroke:#2E6F40;stroke-width:2;stroke-dasharray:6 5"/>
+        <line x1="250" y1="45" x2="250" y2="190" style="stroke:#5d6b7a;stroke-width:1.5;stroke-dasharray:4 4"/>
+        <text x="32" y="145" text-anchor="end" class="lt" style="fill:#B8482C;font-size:20px">v₀</text>
+        <text x="258" y="50" class="lt" style="fill:#B8482C;font-size:20px">v</text>
+        <text x="250" y="212" text-anchor="middle" class="lt" style="fill:#0F2E4C;font-size:20px">t</text>
+        <text x="280" y="186" text-anchor="end" style="fill:#0F2E4C;font-size:15px">זמן</text>
+        <text x="48" y="18" style="fill:#0F2E4C;font-size:15px">מהירות</text>
+        <text x="145" y="160" text-anchor="middle" style="fill:#7a5f0c;font-size:16px;font-weight:700">המרחק</text>
+        <text x="258" y="97" style="fill:#2E6F40;font-size:14px">ממוצע</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 37 enrichment B -->
+<section class="slide" data-t="העשרה: המשפט">
+  <h2><span class="tag" style="background:#C9A227;color:#12181f">העשרה</span>משפט העבודה והאנרגיה</h2>
+  <div class="steps">
+    <div><span class="he">עבודה, ומציבים את החוק השני</span><div class="mline"><i>W</i> = <i>F d</i> = <i>m a d</i></div></div>
+    <div class="st"><span class="he">מציבים תאוצה ומרחק</span><div class="mline"><i>W</i> = <i>m</i> · <span class="frac"><span><i>v</i> − <i>v</i><sub>0</sub></span><span><i>t</i></span></span> · <span class="frac"><span><i>v</i> + <i>v</i><sub>0</sub></span><span>2</span></span> · <i>t</i></div></div>
+    <div class="st"><span class="he">הזמן מצטמצם</span><div class="mline"><i>W</i> = <span class="frac"><span>1</span><span>2</span></span><i>m</i>(<i>v</i> − <i>v</i><sub>0</sub>)(<i>v</i> + <i>v</i><sub>0</sub>)</div></div>
+    <div class="st"><span class="he">הפרש ריבועים</span><div class="mline"><i>W</i> = <span class="frac"><span>1</span><span>2</span></span><i>m v</i><sup>2</sup> − <span class="frac"><span>1</span><span>2</span></span><i>m v</i><sub>0</sub><sup>2</sup></div></div>
+    <div class="st"><span class="he">מגדירים אנרגיה קינטית</span><div class="mline"><i>E</i><sub>k</sub> ≡ <span class="frac"><span>1</span><span>2</span></span><i>m v</i><sup>2</sup></div></div>
+    <div class="st"><span class="he">והמשפט</span><div class="mline" style="color:#B8482C;font-weight:700"><i>W</i><sub>net</sub> = Δ<i>E</i><sub>k</sub></div></div>
+  </div>
+  <div class="box gold st"><p>הזמן והתאוצה נעלמו. העבודה <b>הכוללת</b> על גוף שווה לשינוי באנרגיה הקינטית שלו. וכשהגוף מתחיל ממנוחה, העבודה היא בדיוק חצי מסה כפול מהירות בריבוע. החצי בא מהמהירות הממוצעת.</p></div>
+</section>
+
+<!-- 38 enrichment C -->
+<section class="slide" data-t="העשרה: פוטנציאלית">
+  <h2><span class="tag" style="background:#C9A227;color:#12181f">העשרה</span>ומאותו משפט — האנרגיה הפוטנציאלית</h2>
+  <p>יואב מרים ספר לגובה <span class="m"><i>h</i></span> במהירות קבועה. פועלים שני כוחות: היד למעלה, המשקל למטה.</p>
+  <div class="steps">
+    <div><span class="he">המהירות לא השתנתה</span><div class="mline"><i>W</i><sub>hand</sub> + <i>W</i><sub>grav</sub> = Δ<i>E</i><sub>k</sub> = 0</div></div>
+    <div class="st"><span class="he">המשקל נגד התנועה</span><div class="mline"><i>W</i><sub>grav</sub> = −<i>m g h</i></div></div>
+    <div class="st"><span class="he">ולכן היד עשתה</span><div class="mline"><i>W</i><sub>hand</sub> = +<i>m g h</i></div></div>
+    <div class="st"><span class="he">משחררים: רק המשקל, עם התנועה</span><div class="mline"><i>m g h</i> = <span class="frac"><span>1</span><span>2</span></span><i>m v</i><sup>2</sup></div></div>
+  </div>
+  <div class="box gold st"><p>העבודה של היד נאגרה במיקום — אנרגיה פוטנציאלית. ושימור האנרגיה הוא לא חוק חדש: זה משפט העבודה והאנרגיה, כשהעבודה של המשקל נרשמת כאנרגיה פוטנציאלית.</p></div>
+  <p class="st"><a class="simbtn" style="background:#0F2E4C;color:#fff;font-size:20px;padding:6px 16px" href="#26">חזרה לשקף 12</a></p>
+</section>
+
+<div class="num" id="num"></div>
+</div>
+<div id="simov"><div class="bar"><button id="simback" type="button">חזרה למצגת ↩</button><span>סימולטור עבודה ואנרגיה</span></div><iframe id="simf" title="סימולטור"></iframe></div>
+<script type="text/plain" id="simsrc">PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImhlIiBkaXI9InJ0bCIgZGF0YS10aGVtZT0ibGlnaHQiPgo8aGVhZD4KPG1ldGEgY2hhcnNldD0iVVRGLTgiPgo8bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLCBpbml0aWFsLXNjYWxlPTEsIHZpZXdwb3J0LWZpdD1jb3ZlciI+Cjx0aXRsZT7XoteR15XXk9eUINeV15DXoNeo15LXmdeUIOKAlCDXodeZ157Xldec15jXldeoPC90aXRsZT4KPHN0eWxlPgo6cm9vdHsKICAtLW5hdnk6IzBGMkU0QzsgLS10ZXJyYTojQjg0ODJDOyAtLXBhcmNoOiNGNEVGRTY7CiAgLS1nb2xkOiNDOUEyMjc7IC0tZ3JlZW46IzJFNkY0MDsKICAtLWluazojMWExYTFhOyAtLXBhbmVsOiNmZmZmZmY7IC0tbXV0ZWQ6IzVkNmI3YTsgLS1saW5lOiNjOWQ0ZTM7CiAgLS1nYXM6I2Q5ZTZmMjsgLS1zdGVlbDojN2I4Nzk0Owp9CltkYXRhLXRoZW1lPSJkYXJrIl17CiAgLS1wYXJjaDojMTIxODFmOyAtLXBhbmVsOiMxYjIzMmQ7IC0taW5rOiNlYWYwZjY7IC0tbXV0ZWQ6IzlmYjBjMjsgLS1saW5lOiMyYzNiNGQ7CiAgLS1uYXZ5OiM4ZmIzZDk7IC0tZ2FzOiMyNDM4NGQ7IC0tc3RlZWw6IzViNjg3NjsKfQoqe2JveC1zaXppbmc6Ym9yZGVyLWJveH0KaHRtbCxib2R5e21hcmdpbjowO3BhZGRpbmc6MDstd2Via2l0LXRleHQtc2l6ZS1hZGp1c3Q6MTAwJX0KYm9keXtmb250LWZhbWlseToiSGVlYm8iLCJBc3Npc3RhbnQiLCJBcmlhbCBIZWJyZXciLHN5c3RlbS11aSxzYW5zLXNlcmlmOwogIGJhY2tncm91bmQ6dmFyKC0tcGFyY2gpOyBjb2xvcjp2YXIoLS1pbmspOyBmb250LXNpemU6MTZweDsgbGluZS1oZWlnaHQ6MS42fQpoZWFkZXJ7ZGlzcGxheTpmbGV4OyBhbGlnbi1pdGVtczpjZW50ZXI7IGp1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuOyBnYXA6MTJweDsKICBwYWRkaW5nOjE0cHggMThweDsgYmFja2dyb3VuZDojMEYyRTRDOyBjb2xvcjojZmZmfQpoZWFkZXIgaDF7bWFyZ2luOjA7IGZvbnQtc2l6ZToyMHB4OyBmb250LXdlaWdodDo4MDB9Ci50aGVtZWJ0bntiYWNrZ3JvdW5kOnRyYW5zcGFyZW50OyBjb2xvcjojZmZmOyBib3JkZXI6MS41cHggc29saWQgcmdiYSgyNTUsMjU1LDI1NSwuNik7CiAgYm9yZGVyLXJhZGl1czo5cHg7IHBhZGRpbmc6OHB4IDEycHg7IGZvbnQ6aW5oZXJpdDsgY3Vyc29yOnBvaW50ZXI7IG1pbi1oZWlnaHQ6NDBweH0KbmF2LnRhYnN7ZGlzcGxheTpmbGV4OyBmbGV4LXdyYXA6d3JhcDsgZ2FwOjZweDsgcGFkZGluZzoxMHB4IDE0cHg7IGJhY2tncm91bmQ6dmFyKC0tcGFuZWwpOwogIGJvcmRlci1ib3R0b206MXB4IHNvbGlkIHZhcigtLWxpbmUpfQpuYXYudGFicyBidXR0b257Zm9udDppbmhlcml0OyBmb250LXdlaWdodDo3MDA7IGN1cnNvcjpwb2ludGVyOyBwYWRkaW5nOjlweCAxNHB4OyBtaW4taGVpZ2h0OjQ0cHg7CiAgYmFja2dyb3VuZDp0cmFuc3BhcmVudDsgY29sb3I6dmFyKC0tbXV0ZWQpOyBib3JkZXI6bm9uZTsgYm9yZGVyLWJvdHRvbTozcHggc29saWQgdHJhbnNwYXJlbnQ7CiAgYm9yZGVyLXJhZGl1czo2cHggNnB4IDAgMH0KbmF2LnRhYnMgYnV0dG9uW2FyaWEtc2VsZWN0ZWQ9InRydWUiXXtjb2xvcjp2YXIoLS1uYXZ5KTsgYm9yZGVyLWJvdHRvbS1jb2xvcjp2YXIoLS1nb2xkKX0KLnBhbmVse2Rpc3BsYXk6bm9uZTsgcGFkZGluZzoxNnB4IDE4cHggMjhweDsgbWF4LXdpZHRoOjE0MDBweDsgbWFyZ2luOjAgYXV0b30KLnBhbmVsLmFjdGl2ZXtkaXNwbGF5OmJsb2NrfQouaW50cm97bWFyZ2luOjAgMCAxNHB4OyBjb2xvcjp2YXIoLS1tdXRlZCl9Ci5sYXlvdXR7ZGlzcGxheTpmbGV4OyBnYXA6MThweDsgYWxpZ24taXRlbXM6ZmxleC1zdGFydH0KLmNvbnRyb2xze2ZsZXg6MCAwIDI5MHB4OyBiYWNrZ3JvdW5kOnZhcigtLXBhbmVsKTsgYm9yZGVyOjFweCBzb2xpZCB2YXIoLS1saW5lKTsKICBib3JkZXItcmFkaXVzOjEycHg7IHBhZGRpbmc6MTRweH0KLnBsb3R7ZmxleDoxIDEgYXV0bzsgYmFja2dyb3VuZDp2YXIoLS1wYW5lbCk7IGJvcmRlcjoxcHggc29saWQgdmFyKC0tbGluZSk7CiAgYm9yZGVyLXJhZGl1czoxMnB4OyBwYWRkaW5nOjEwcHg7IG1pbi13aWR0aDowfQpjYW52YXN7d2lkdGg6MTAwJTsgYXNwZWN0LXJhdGlvOjE2Lzk7IGRpc3BsYXk6YmxvY2s7IHRvdWNoLWFjdGlvbjpub25lfQpAbWVkaWEgKG1heC13aWR0aDo3NjBweCl7IC5sYXlvdXR7ZmxleC1kaXJlY3Rpb246Y29sdW1ufSAuY29udHJvbHN7ZmxleDoxIDEgYXV0bzsgd2lkdGg6MTAwJX0KICBjYW52YXN7YXNwZWN0LXJhdGlvOjMvNH0gI2Mye2FzcGVjdC1yYXRpbzozLzV9IH0KbGFiZWwuY3Rse2Rpc3BsYXk6YmxvY2s7IG1hcmdpbjowIDAgMTRweDsgZm9udC13ZWlnaHQ6NzAwfQpsYWJlbC5jdGwgLnZhbHtmbG9hdDpsZWZ0OyBmb250LXdlaWdodDo4MDA7IGNvbG9yOnZhcigtLXRlcnJhKTsgZGlyZWN0aW9uOmx0cjsgdW5pY29kZS1iaWRpOmlzb2xhdGV9CmlucHV0W3R5cGU9cmFuZ2Vde3dpZHRoOjEwMCU7IG1hcmdpbi10b3A6NnB4fQouYnRucm93e2Rpc3BsYXk6ZmxleDsgZmxleC13cmFwOndyYXA7IGdhcDo4cHg7IG1hcmdpbjowIDAgMTJweH0KYnV0dG9uLmFjdCxidXR0b24ubW9kZXtmb250OmluaGVyaXQ7IGZvbnQtd2VpZ2h0OjgwMDsgY3Vyc29yOnBvaW50ZXI7IG1pbi1oZWlnaHQ6NDRweDsKICBib3JkZXItcmFkaXVzOjEwcHg7IHBhZGRpbmc6OHB4IDEycHg7IGJvcmRlcjoycHggc29saWQgdmFyKC0tbmF2eSk7CiAgYmFja2dyb3VuZDp0cmFuc3BhcmVudDsgY29sb3I6dmFyKC0tbmF2eSk7IGZsZXg6MSAxIGF1dG99CmJ1dHRvbi5hY3QucHJpbWFyeXtiYWNrZ3JvdW5kOnZhcigtLW5hdnkpOyBjb2xvcjojZmZmfQpbZGF0YS10aGVtZT0iZGFyayJdIGJ1dHRvbi5hY3QucHJpbWFyeXtjb2xvcjojMTIxODFmfQpidXR0b24ubW9kZVthcmlhLXByZXNzZWQ9InRydWUiXXtiYWNrZ3JvdW5kOnZhcigtLWdvbGQpOyBib3JkZXItY29sb3I6dmFyKC0tZ29sZCk7IGNvbG9yOiMxMjE4MWZ9CmJ1dHRvbjpkaXNhYmxlZHtvcGFjaXR5Oi40OyBjdXJzb3I6ZGVmYXVsdH0KdGFibGUucm97d2lkdGg6MTAwJTsgYm9yZGVyLWNvbGxhcHNlOmNvbGxhcHNlOyBmb250LXNpemU6MTVweDsgbWFyZ2luLXRvcDo2cHh9CnRhYmxlLnJvIHRke3BhZGRpbmc6NXB4IDRweDsgYm9yZGVyLWJvdHRvbToxcHggc29saWQgdmFyKC0tbGluZSl9CnRhYmxlLnJvIHRkLnZ7dGV4dC1hbGlnbjpsZWZ0OyBmb250LXdlaWdodDo4MDA7IGRpcmVjdGlvbjpsdHI7IHVuaWNvZGUtYmlkaTppc29sYXRlOyB3aGl0ZS1zcGFjZTpub3dyYXB9CnRhYmxlLnJvIHRyLmtleSB0ZHtjb2xvcjp2YXIoLS10ZXJyYSl9Ci5iYW5uZXJ7YmFja2dyb3VuZDp2YXIoLS1wYW5lbCk7IGJvcmRlci1yaWdodDo1cHggc29saWQgdmFyKC0tZ29sZCk7IGJvcmRlci1yYWRpdXM6OHB4OwogIHBhZGRpbmc6MTBweCAxNHB4OyBtYXJnaW4tdG9wOjE0cHh9Ci5oaW50e2ZvbnQtc2l6ZToxNHB4OyBjb2xvcjp2YXIoLS1tdXRlZCk7IG1hcmdpbi10b3A6MTBweH0KLmx0cntkaXJlY3Rpb246bHRyOyB1bmljb2RlLWJpZGk6aXNvbGF0ZTsgZGlzcGxheTppbmxpbmUtYmxvY2t9Ci5lcXtkaXJlY3Rpb246bHRyOyB0ZXh0LWFsaWduOmNlbnRlcjsgZm9udC13ZWlnaHQ6ODAwOyBmb250LXNpemU6MjBweDsgbWFyZ2luOjEwcHggMDsKICBmb250LWZhbWlseToiQ2FtYnJpYSBNYXRoIiwiU1RJWCBUd28gTWF0aCIsIlRpbWVzIE5ldyBSb21hbiIsc2VyaWZ9Ci5ub3Rle2ZvbnQtc2l6ZToxNHB4OyBjb2xvcjp2YXIoLS1tdXRlZCl9Cjwvc3R5bGU+CjwvaGVhZD4KPGJvZHk+Cgo8aGVhZGVyPgogIDxoMT7XoteR15XXk9eUINeV15DXoNeo15LXmdeUIOKAlCDXodeZ157Xldec15jXldeoPC9oMT4KICA8YnV0dG9uIGNsYXNzPSJ0aGVtZWJ0biIgaWQ9InRoZW1lYnRuIiB0eXBlPSJidXR0b24iPtee16bXkSDXnNeZ15zXlDwvYnV0dG9uPgo8L2hlYWRlcj4KCjxuYXYgY2xhc3M9InRhYnMiIGlkPSJ0YWJzIiByb2xlPSJ0YWJsaXN0Ij4KICA8YnV0dG9uIHJvbGU9InRhYiIgYXJpYS1zZWxlY3RlZD0idHJ1ZSIgIGRhdGEtdGFiPSJ0MSI+MS4g15TXqNee15Qg15XXoNek15nXnNeUPC9idXR0b24+CiAgPGJ1dHRvbiByb2xlPSJ0YWIiIGFyaWEtc2VsZWN0ZWQ9ImZhbHNlIiBkYXRhLXRhYj0idDIiPjIuINeR15XXm9eg15Qg15XXntep16fXldec15XXqjwvYnV0dG9uPgogIDxidXR0b24gcm9sZT0idGFiIiBhcmlhLXNlbGVjdGVkPSJmYWxzZSIgZGF0YS10YWI9InQzIj4zLiDXqdec15Eg15DXl9eTINeQ15Ug15vXnteUINep15zXkdeZ1508L2J1dHRvbj4KPC9uYXY+Cgo8IS0tID09PT09PT09PT09PSBUQUIgMSA9PT09PT09PT09PT0gLS0+CjxzZWN0aW9uIGNsYXNzPSJwYW5lbCBhY3RpdmUiIGlkPSJ0MSIgcm9sZT0idGFicGFuZWwiPgogIDxwIGNsYXNzPSJpbnRybyI+157XqNeZ157XmdedINee16nXp9eV15zXqiDXnNeS15XXkdeUINee16HXldeZ150sINeV15DXliDXntep15fXqNeo15nXnSDXkNeV16rXlC4g15zXpNeg15kg16nXnNeV15fXpteZ1506INee15Qg15nXp9eo15Qg15zXotee15XXk9eV16o/PC9wPgogIDxkaXYgY2xhc3M9ImxheW91dCI+CiAgICA8ZGl2IGNsYXNzPSJjb250cm9scyI+CiAgICAgIDxsYWJlbCBjbGFzcz0iY3RsIj7Xnteh15QgPHNwYW4gY2xhc3M9InZhbCIgaWQ9InYtbSI+Mi4wIGtnPC9zcGFuPgogICAgICAgIDxpbnB1dCB0eXBlPSJyYW5nZSIgaWQ9InMtbSIgbWluPSIwLjUiIG1heD0iNSIgc3RlcD0iMC41IiB2YWx1ZT0iMiI+PC9sYWJlbD4KICAgICAgPGxhYmVsIGNsYXNzPSJjdGwiPteS15XXkdeUIDxzcGFuIGNsYXNzPSJ2YWwiIGlkPSJ2LWgiPjUuMCBtPC9zcGFuPgogICAgICAgIDxpbnB1dCB0eXBlPSJyYW5nZSIgaWQ9InMtaCIgbWluPSIxIiBtYXg9IjEwIiBzdGVwPSIwLjUiIHZhbHVlPSI1Ij48L2xhYmVsPgogICAgICA8ZGl2IGNsYXNzPSJidG5yb3ciPgogICAgICAgIDxidXR0b24gY2xhc3M9ImFjdCBwcmltYXJ5IiBpZD0iYi1saWZ0IiB0eXBlPSJidXR0b24iPteU16jXnTwvYnV0dG9uPgogICAgICAgIDxidXR0b24gY2xhc3M9ImFjdCIgaWQ9ImItZHJvcCIgdHlwZT0iYnV0dG9uIiBkaXNhYmxlZD7XqdeX16jXqDwvYnV0dG9uPgogICAgICAgIDxidXR0b24gY2xhc3M9ImFjdCIgaWQ9ImItcmVzZXQxIiB0eXBlPSJidXR0b24iPteU16rXl9ecINee15fXk9epPC9idXR0b24+CiAgICAgIDwvZGl2PgogICAgICA8dGFibGUgY2xhc3M9InJvIj4KICAgICAgICA8dHI+PHRkPteS15XXkdeUPC90ZD48dGQgY2xhc3M9InYiIGlkPSJyLXkiPjAuMDAgbTwvdGQ+PC90cj4KICAgICAgICA8dHI+PHRkPtee15TXmdeo15XXqjwvdGQ+PHRkIGNsYXNzPSJ2IiBpZD0ici12Ij4wLjAwIG0vczwvdGQ+PC90cj4KICAgICAgICA8dHI+PHRkPteU16LXkdeV15PXlCDXqdei16nXqteUINeU15nXkzwvdGQ+PHRkIGNsYXNzPSJ2IiBpZD0ici13Ij4wLjAgSjwvdGQ+PC90cj4KICAgICAgICA8dHI+PHRkPteQ16DXqNeS15nXlCDXpNeV15jXoNem15nXkNec15nXqjwvdGQ+PHRkIGNsYXNzPSJ2IiBpZD0ici1wZSI+MC4wIEo8L3RkPjwvdHI+CiAgICAgICAgPHRyPjx0ZD7XkNeg16jXkteZ15Qg16fXmdeg15jXmdeqPC90ZD48dGQgY2xhc3M9InYiIGlkPSJyLWtlIj4wLjAgSjwvdGQ+PC90cj4KICAgICAgICA8dHIgY2xhc3M9ImtleSI+PHRkPteh15vXldedINep16rXmSDXlNeQ16DXqNeS15nXldeqPC90ZD48dGQgY2xhc3M9InYiIGlkPSJyLXRvdCI+MC4wIEo8L3RkPjwvdHI+CiAgICAgIDwvdGFibGU+CiAgICAgIDxwIGNsYXNzPSJub3RlIiBpZD0ic2xvd21vIj48L3A+CiAgICA8L2Rpdj4KICAgIDxkaXYgY2xhc3M9InBsb3QiPjxjYW52YXMgaWQ9ImMxIj48L2NhbnZhcz48L2Rpdj4KICA8L2Rpdj4KICA8ZGl2IGNsYXNzPSJiYW5uZXIiPteU16LXkdeV15PXlCDXqdeU15nXkyDXlNep16fXmdei15Qg16DXkNeS16jXlCDXm9eQ16DXqNeS15nXlCDXpNeV15jXoNem15nXkNec15nXqi4g15HXoNek15nXnNeUINeU15DXoNeo15LXmdeUINei15XXkdeo16og157XpteV16jXlCDXnNem15XXqNeULCDXldeU16HXm9eV150g15zXkCDXntep16rXoNeUOiDXqdeZ157XldeoINeQ16DXqNeS15nXlC48L2Rpdj4KICA8cCBjbGFzcz0iaGludCI+15TXlNeq16DXkteT15XXqiDXqdecINeU15DXldeV15nXqCDXnteV15bXoNeX16ouINeR15fXnNenINeU16DXpNeZ15zXlCDXlNeq16DXldei15Qg157Xldem15LXqiDXkdeU15nXnNeV15og15DXmdeY15kg15vXqdeU16DXpNeZ15zXlCDXp9em16jXlCwg15vXk9eZINep15DXpNep16gg15nXlNeZ15Qg15zXoten15XXkS48L3A+Cjwvc2VjdGlvbj4KCjwhLS0gPT09PT09PT09PT09IFRBQiAyID09PT09PT09PT09PSAtLT4KPHNlY3Rpb24gY2xhc3M9InBhbmVsIiBpZD0idDIiIHJvbGU9InRhYnBhbmVsIj4KICA8cCBjbGFzcz0iaW50cm8iPteS15Yg15HXktec15nXnCwg15HXmNee16TXqNeY15XXqNeUINen15HXldei15Qg16nXnCAzMDAg16fXnNeV15XXmdefLiDXntei15wg15TXkdeV15vXoNeUOiDXlNeQ15jXnteV16HXpNeo15Qg15XXntep16fXldec15XXqi4g15vXnCDXntep16fXldec16og157Xldeh15nXpNeUINeX16bXmSDXkNeY157Xldeh16TXqNeUINec15zXl9elINeU15fXmdem15XXoNeZLjwvcD4KICA8ZGl2IGNsYXNzPSJsYXlvdXQiPgogICAgPGRpdiBjbGFzcz0iY29udHJvbHMiPgogICAgICA8ZGl2IGNsYXNzPSJidG5yb3ciPgogICAgICAgIDxidXR0b24gY2xhc3M9ImFjdCIgaWQ9ImItcmVtMSIgdHlwZT0iYnV0dG9uIj7XlNeh16gg157Xqden15XXnNeqPC9idXR0b24+CiAgICAgICAgPGJ1dHRvbiBjbGFzcz0iYWN0IiBpZD0iYi1hZGQxIiB0eXBlPSJidXR0b24iPteU15XXodejINee16nXp9eV15zXqjwvYnV0dG9uPgogICAgICA8L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0iYnRucm93Ij4KICAgICAgICA8YnV0dG9uIGNsYXNzPSJhY3QiIGlkPSJiLXJlbWFsbCIgdHlwZT0iYnV0dG9uIj7XlNeh16gg15DXqiDXm9eV15zXnzwvYnV0dG9uPgogICAgICAgIDxidXR0b24gY2xhc3M9ImFjdCIgaWQ9ImItYWRkYWxsIiB0eXBlPSJidXR0b24iPteU15fXlteoINeQ16og15vXldec1588L2J1dHRvbj4KICAgICAgPC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9ImJ0bnJvdyI+CiAgICAgICAgPGJ1dHRvbiBjbGFzcz0iYWN0IiBpZD0iYi1yZXNldDIiIHR5cGU9ImJ1dHRvbiI+15TXqteX15wg157Xl9eT16k8L2J1dHRvbj4KICAgICAgPC9kaXY+CiAgICAgIDx0YWJsZSBjbGFzcz0icm8iPgogICAgICAgIDx0cj48dGQ+157Xqden15XXnNeV16og16LXnCDXlNeR15XXm9eg15Q8L3RkPjx0ZCBjbGFzcz0idiIgaWQ9InIyLWsiPjY8L3RkPjwvdHI+CiAgICAgICAgPHRyPjx0ZD7XlNec15fXpSDXlNeX15nXpteV16DXmTwvdGQ+PHRkIGNsYXNzPSJ2IiBpZD0icjItcGV4dCI+NC4wMCBhdG08L3RkPjwvdHI+CiAgICAgICAgPHRyPjx0ZD7XlNeg16TXlzwvdGQ+PHRkIGNsYXNzPSJ2IiBpZD0icjItdiI+MS4wMCBMPC90ZD48L3RyPgogICAgICAgIDx0cj48dGQ+16nXmdeg15XXmSDXlNeg16TXlyDXkdep15zXkSDXlNeQ15fXqNeV1588L3RkPjx0ZCBjbGFzcz0idiIgaWQ9InIyLWR2Ij7igJQ8L3RkPjwvdHI+CiAgICAgICAgPHRyIGNsYXNzPSJrZXkiPjx0ZD7XlNei15HXldeT15Qg15HXqdec15Eg15TXkNeX16jXldefPC90ZD48dGQgY2xhc3M9InYiIGlkPSJyMi13Ij7igJQ8L3RkPjwvdHI+CiAgICAgICAgPHRyPjx0ZD7XkdeS17PXkNeV15w8L3RkPjx0ZCBjbGFzcz0idiIgaWQ9InIyLXdqIj7igJQ8L3RkPjwvdHI+CiAgICAgICAgPHRyPjx0ZD7Xl9ec16cg15TXntep16fXldec15XXqjwvdGQ+PHRkIGNsYXNzPSJ2IiBpZD0icjItd20iPuKAlDwvdGQ+PC90cj4KICAgICAgICA8dHI+PHRkPteX15zXpyDXlNeQ15jXnteV16HXpNeo15Q8L3RkPjx0ZCBjbGFzcz0idiIgaWQ9InIyLXdhIj7igJQ8L3RkPjwvdHI+CiAgICAgICAgPHRyPjx0ZD7XodeaINeU16LXkdeV15PXlCDXnteU15TXqteX15zXlDwvdGQ+PHRkIGNsYXNzPSJ2IiBpZD0icjItd3QiPjAuMDAgTMK3YXRtPC90ZD48L3RyPgogICAgICA8L3RhYmxlPgogICAgPC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJwbG90Ij48Y2FudmFzIGlkPSJjMiI+PC9jYW52YXM+PC9kaXY+CiAgPC9kaXY+CiAgPGRpdiBjbGFzcz0iZXEiPncgPSDiiJIgUDxzdWI+ZXh0PC9zdWI+IM6UVjwvZGl2PgogIDxkaXYgY2xhc3M9ImJhbm5lciI+15TXoteR15XXk9eUINeg16fXkdei16og15zXpNeZINeU15zXl9elINeU15fXmdem15XXoNeZLCDXqdeU15HXldeb16DXlCDXk9eV15fXpNeqINeg15LXk9eVIOKAlCDXnNeQINec16TXmSDXlNec15fXpSDXqdecINeU15LXli4g15HXkteo16Mg15TXmdeQINeU16nXmNeXINep15wg15TXntec15HXnyDXqdee16rXl9eqINec16fXlSDXlNec15fXpSDXlNeX15nXpteV16DXmS4g15HXlNeq16TXqdeY15XXqiDXlNeS15Yg16LXldep15Qg16LXkdeV15PXlCDXotecINeU16HXkdeZ15HXlCwg15XXnNeb158g15TXoteR15XXk9eUINei15wg15TXkteWINep15zXmdec15nXqi48L2Rpdj4KICA8cCBjbGFzcz0iaGludCI+15TXkteWINeg157XpteQINeR15DXnteR15gsINeb15og16nXkdeh15XXoyDXm9ecINep15zXkSDXlNeV15Ag15fXldeW16gg15zWvjMwMCDXp9ec15XXldeZ158g15XXnteS15nXoiDXnNeg16fXldeT15Qg16LXnCDXlNeQ15nXlteV16rXqNee15QuINeR157XpteZ15DXldeqINeU15HXldeb16DXlCDXnteq16DXldeT15PXqiDXp9em16og15zXpNeg15kg16nXlNeZ15Ag16DXotem16jXqjsg15vXkNefINeo15XXkNeZ150g16jXpyDXkNeqINeU157XpteRINeU16HXldek15kg16nXnCDXm9ecINep15zXkS48L3A+Cjwvc2VjdGlvbj4KCjwhLS0gPT09PT09PT09PT09IFRBQiAzID09PT09PT09PT09PSAtLT4KPHNlY3Rpb24gY2xhc3M9InBhbmVsIiBpZD0idDMiIHJvbGU9InRhYnBhbmVsIj4KICA8cCBjbGFzcz0iaW50cm8iPteQ15XXqteVINeS15YsINeQ15XXqteUINeg16fXldeT16og15TXqteX15zXlCDXldeQ15XXqteUINeg16fXldeT16og16HXmdeV150uINee16nXoNeZ150g16jXpyDXkNeqINee16HXpNeoINeU16nXnNeR15nXnS4g15TXkNedINeU16LXkdeV15PXlCDXqteU15nXlCDXlteU15Q/PC9wPgogIDxkaXYgY2xhc3M9ImxheW91dCI+CiAgICA8ZGl2IGNsYXNzPSJjb250cm9scyI+CiAgICAgIDxkaXYgY2xhc3M9ImJ0bnJvdyI+CiAgICAgICAgPGJ1dHRvbiBjbGFzcz0ibW9kZSIgaWQ9Im0tZXhwIiB0eXBlPSJidXR0b24iIGFyaWEtcHJlc3NlZD0idHJ1ZSI+15TXqtek16nXmNeV16og4pyTPC9idXR0b24+CiAgICAgICAgPGJ1dHRvbiBjbGFzcz0ibW9kZSIgaWQ9Im0tY21wIiB0eXBlPSJidXR0b24iIGFyaWEtcHJlc3NlZD0iZmFsc2UiPteT15fXmdeh15Q8L2J1dHRvbj4KICAgICAgPC9kaXY+CiAgICAgIDxsYWJlbCBjbGFzcz0iY3RsIj7Xnteh16TXqCDXqdec15HXmdedIDxzcGFuIGNsYXNzPSJ2YWwiIGlkPSJ2LW4iPjE8L3NwYW4+CiAgICAgICAgPGlucHV0IHR5cGU9InJhbmdlIiBpZD0icy1uIiBtaW49IjEiIG1heD0iMjAiIHN0ZXA9IjEiIHZhbHVlPSIxIj48L2xhYmVsPgogICAgICA8ZGl2IGNsYXNzPSJidG5yb3ciPgogICAgICAgIDxidXR0b24gY2xhc3M9Im1vZGUiIGlkPSJtLXJldiIgdHlwZT0iYnV0dG9uIiBhcmlhLXByZXNzZWQ9ImZhbHNlIj7XkNeZ16DXodeV16Mg16nXnNeR15nXnSDigJQg15vXkdeV15k8L2J1dHRvbj4KICAgICAgPC9kaXY+CiAgICAgIDx0YWJsZSBjbGFzcz0icm8iPgogICAgICAgIDx0cj48dGQ+157WvjwvdGQ+PHRkIGNsYXNzPSJ2IiBpZD0icjMtZnJvbSI+MS4wMCBMLCA0LjAwIGF0bTwvdGQ+PC90cj4KICAgICAgICA8dHI+PHRkPteQ15w8L3RkPjx0ZCBjbGFzcz0idiIgaWQ9InIzLXRvIj40LjAwIEwsIDEuMDAgYXRtPC90ZD48L3RyPgogICAgICAgIDx0ciBjbGFzcz0ia2V5Ij48dGQ+15LXldeT15wg15TXoteR15XXk9eUPC90ZD48dGQgY2xhc3M9InYiIGlkPSJyMy13Ij4zLjAwIEzCt2F0bTwvdGQ+PC90cj4KICAgICAgICA8dHI+PHRkPteR15LXs9eQ15XXnDwvdGQ+PHRkIGNsYXNzPSJ2IiBpZD0icjMtd2oiPjMwNCBKPC90ZD48L3RyPgogICAgICAgIDx0cj48dGQ+15TXkteR15XXnCDXkdeQ15nXoNeh15XXoyDXqdec15HXmdedPC90ZD48dGQgY2xhc3M9InYiIGlkPSJyMy1yZXYiPjUuNTUgTMK3YXRtPC90ZD48L3RyPgogICAgICA8L3RhYmxlPgogICAgICA8cCBjbGFzcz0ibm90ZSI+15TXnNeX16Ug15TXl9eZ16bXldeg15kg15nXldeo15MgKNeQ15Ug16LXldec15QpINeR16fXpNeZ16bXldeqINep15XXldeqINeR15nXnyA0INec1r4xINeQ15jXnteV16HXpNeo15XXqi4g15HXodeV16Mg15vXnCDXqdec15Eg15TXkteWINeX15XXlteoINec15jXntek16jXmNeV16jXlCDXqdecIDMwMCDXp9ec15XXldeZ158uPC9wPgogICAgPC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJwbG90Ij48Y2FudmFzIGlkPSJjMyI+PC9jYW52YXM+PC9kaXY+CiAgPC9kaXY+CiAgPGRpdiBjbGFzcz0iYmFubmVyIj7XkNeV16rXlCDXlNeq15fXnNeUINeV15DXldeq15Ug16HXldejIOKAlCDXldei15HXldeT15Qg16nXldeg15QuINeU16LXkdeV15PXlCDXqtec15XXmdeUINeR15PXqNeaLCDXldec15vXnyDXlNeZ15Ag15zXkCDXqteb15XXoNeUINep15wg15TXntem15EuINeR15TXqtek16nXmNeV16osINeb15vXnCDXqdeZ16kg15nXldeq16gg16nXnNeR15nXnSDXlNeS15Yg16LXldep15Qg15nXldeq16gg16LXkdeV15PXlDsg15HXk9eX15nXodeULCDXm9eb15wg16nXmdepINeZ15XXqteoINep15zXkdeZ150g16bXqNeZ15og15zXlNep16fXmdeiINek15fXldeqLjwvZGl2Pgo8L3NlY3Rpb24+Cgo8c2NyaXB0PgoidXNlIHN0cmljdCI7Ci8qIC0tLS0tLS0tLS0gaGVscGVycyAoY2FudmFzLXJ0bCBydWxlcykgLS0tLS0tLS0tLSAqLwpmdW5jdGlvbiBzZXR1cENhbnZhcyhjYW52YXMpewogIGNvbnN0IGRwciA9IHdpbmRvdy5kZXZpY2VQaXhlbFJhdGlvIHx8IDE7CiAgY29uc3QgY3NzVyA9IGNhbnZhcy5jbGllbnRXaWR0aCB8fCAoY2FudmFzLnBhcmVudEVsZW1lbnQgJiYgY2FudmFzLnBhcmVudEVsZW1lbnQuY2xpZW50V2lkdGgpIHx8IDY0MDsKICBjb25zdCBjc3NIID0gY2FudmFzLmNsaWVudEhlaWdodCB8fCBNYXRoLnJvdW5kKGNzc1cqMC41Nik7CiAgY2FudmFzLndpZHRoID0gTWF0aC5yb3VuZChjc3NXKmRwcik7IGNhbnZhcy5oZWlnaHQgPSBNYXRoLnJvdW5kKGNzc0gqZHByKTsKICBjb25zdCBjdHggPSBjYW52YXMuZ2V0Q29udGV4dCgnMmQnKTsgY3R4LnNldFRyYW5zZm9ybShkcHIsMCwwLGRwciwwLDApOwogIGN0eC5jbGVhclJlY3QoMCwwLGNzc1csY3NzSCk7CiAgcmV0dXJuIHtjdHgsIHc6Y3NzVywgaDpjc3NIfTsKfQpmdW5jdGlvbiBoZVRleHQoY3R4LHQseCx5LGFsPSdyaWdodCcpe2N0eC5zYXZlKCk7Y3R4LmRpcmVjdGlvbj0ncnRsJztjdHgudGV4dEFsaWduPWFsO2N0eC5maWxsVGV4dCh0LHgseSk7Y3R4LnJlc3RvcmUoKTt9CmZ1bmN0aW9uIGx0clRleHQoY3R4LHQseCx5LGFsPSdsZWZ0Jyl7Y3R4LnNhdmUoKTtjdHguZGlyZWN0aW9uPSdsdHInO2N0eC50ZXh0QWxpZ249YWw7Y3R4LmZpbGxUZXh0KHQseCx5KTtjdHgucmVzdG9yZSgpO30KY29uc3QgY3NzID0gdiA9PiBnZXRDb21wdXRlZFN0eWxlKGRvY3VtZW50LmRvY3VtZW50RWxlbWVudCkuZ2V0UHJvcGVydHlWYWx1ZSh2KS50cmltKCk7CmNvbnN0IGNsYW1wUiA9IHIgPT4gTWF0aC5tYXgoMSwgcik7CmNvbnN0IEZPTlQgPSAod3Qsc3opID0+IGAke3d0fSAke3N6fXB4IEhlZWJvLCBBc3Npc3RhbnQsICJBcmlhbCBIZWJyZXciLCBzYW5zLXNlcmlmYDsKY29uc3QgZm10ID0gKHgsZCkgPT4gKE1hdGguYWJzKHgpIDwgMC41Kk1hdGgucG93KDEwLC1kKSA/IDAgOiB4KS50b0ZpeGVkKGQpLnJlcGxhY2UoJy0nLCctJyk7CmNvbnN0IHNnbiA9ICh4LGQpID0+ICh4PjA/JysnOicnKSArIGZtdCh4LGQpOwpjb25zdCBMQVRNID0gMTAxLjMyNTsKY29uc3QgJCA9IGlkID0+IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKGlkKTsKCmZ1bmN0aW9uIG5pY2VTdGVwKHJhbmdlLCBuVGlja3MpewogIGNvbnN0IHJhdyA9IHJhbmdlL01hdGgubWF4KDEsblRpY2tzKTsKICBjb25zdCBwID0gTWF0aC5wb3coMTAsIE1hdGguZmxvb3IoTWF0aC5sb2cxMChyYXcpKSk7CiAgZm9yKGNvbnN0IG0gb2YgWzEsMiwyLjUsNSwxMF0pIGlmKG0qcCA+PSByYXcpIHJldHVybiBtKnA7CiAgcmV0dXJuIDEwKnA7Cn0KLy8gUOKAk1YgZnJhbWUuIFJldHVybnMgbWFwcGluZyBmdW5jdGlvbnMuCmZ1bmN0aW9uIHB2RnJhbWUoY3R4LCB4MCwgeTAsIHgxLCB5MSwgVm1heCwgUG1heCl7CiAgY29uc3QgWCA9IFYgPT4geDAgKyBWL1ZtYXgqKHgxLXgwKTsKICBjb25zdCBZID0gUCA9PiB5MCAtIFAvUG1heCooeTAteTEpOwogIGN0eC5zdHJva2VTdHlsZSA9IGNzcygnLS1uYXZ5Jyk7IGN0eC5saW5lV2lkdGggPSAxLjU7CiAgY3R4LmJlZ2luUGF0aCgpOyBjdHgubW92ZVRvKHgwLHkxLTYpOyBjdHgubGluZVRvKHgwLHkwKTsgY3R4LmxpbmVUbyh4MSs2LHkwKTsgY3R4LnN0cm9rZSgpOwogIGN0eC5mb250ID0gRk9OVCg3MDAsMTIpOyBjdHguZmlsbFN0eWxlID0gY3NzKCctLW11dGVkJyk7CiAgY29uc3Qgc3ggPSBuaWNlU3RlcChWbWF4LCBNYXRoLmZsb29yKCh4MS14MCkvNzApKTsKICBmb3IobGV0IHY9MDsgdjw9Vm1heCsxZS05OyB2Kz1zeCl7CiAgICBjdHguYmVnaW5QYXRoKCk7IGN0eC5tb3ZlVG8oWCh2KSx5MCk7IGN0eC5saW5lVG8oWCh2KSx5MCs0KTsgY3R4LnN0cm9rZSgpOwogICAgbHRyVGV4dChjdHgsIFN0cmluZygrdi50b0ZpeGVkKDIpKSwgWCh2KSwgeTArMTcsICdjZW50ZXInKTsKICB9CiAgY29uc3Qgc3kgPSBuaWNlU3RlcChQbWF4LCBNYXRoLmZsb29yKCh5MC15MSkvNTApKTsKICBmb3IobGV0IHA9MDsgcDw9UG1heCsxZS05OyBwKz1zeSl7CiAgICBjdHguYmVnaW5QYXRoKCk7IGN0eC5tb3ZlVG8oeDAtNCxZKHApKTsgY3R4LmxpbmVUbyh4MCxZKHApKTsgY3R4LnN0cm9rZSgpOwogICAgbHRyVGV4dChjdHgsIFN0cmluZygrcC50b0ZpeGVkKDIpKSwgeDAtNywgWShwKSs0LCAncmlnaHQnKTsKICB9CiAgY3R4LmZvbnQgPSBGT05UKDgwMCwxMyk7IGN0eC5maWxsU3R5bGUgPSBjc3MoJy0taW5rJyk7CiAgaGVUZXh0KGN0eCwn16DXpNeXJywgeDEsIHkwKzM0LCAncmlnaHQnKTsKICBsdHJUZXh0KGN0eCwnW0xdJywgeDEtMzQsIHkwKzM0LCAncmlnaHQnKTsKICBoZVRleHQoY3R4LCfXnNeX16UnLCB4MCs0MCwgeTEtMjIsICdyaWdodCcpOwogIGx0clRleHQoY3R4LCdbYXRtXScsIHgwKzQ0LCB5MS0yMiwgJ2xlZnQnKTsKICByZXR1cm4ge1gsWX07Cn0KZnVuY3Rpb24gbGVnZW5kKGN0eCwgaXRlbXMsIHhSaWdodCwgeVRvcCl7CiAgY3R4LmZvbnQgPSBGT05UKDcwMCwxMik7CiAgaXRlbXMuZm9yRWFjaCgoaXQsaSk9PnsKICAgIGNvbnN0IHkgPSB5VG9wICsgaSoxODsKICAgIGN0eC5zdHJva2VTdHlsZSA9IGl0LmM7IGN0eC5saW5lV2lkdGggPSAzOyBjdHguc2V0TGluZURhc2goaXQuZGFzaHx8W10pOwogICAgY3R4LmJlZ2luUGF0aCgpOyBjdHgubW92ZVRvKHhSaWdodC0yMix5KTsgY3R4LmxpbmVUbyh4UmlnaHQseSk7IGN0eC5zdHJva2UoKTsgY3R4LnNldExpbmVEYXNoKFtdKTsKICAgIGN0eC5maWxsU3R5bGUgPSBjc3MoJy0taW5rJyk7IGhlVGV4dChjdHgsIGl0LnQsIHhSaWdodC0yOCwgeSs0LCAncmlnaHQnKTsKICB9KTsKfQoKLyogPT09PT09PT09PT09PT09PT0gVEFCIDE6IGxpZnQgJiBkcm9wID09PT09PT09PT09PT09PT09ICovCmNvbnN0IGcgPSA5Ljg7CmNvbnN0IFMxID0ge206MiwgaDo1LCB5OjAsIHY6MCwgVzowLCBwaGFzZToncmVzdCcsIGFuaW06bnVsbH07CmZ1bmN0aW9uIHVwZDEoKXsKICBjb25zdCBwZSA9IFMxLm0qZypTMS55LCBrZSA9IDAuNSpTMS5tKlMxLnYqUzEudjsKICAkKCdyLXknKS50ZXh0Q29udGVudCA9IGZtdChTMS55LDIpKycgbSc7CiAgJCgnci12JykudGV4dENvbnRlbnQgPSBmbXQoUzEudiwyKSsnIG0vcyc7CiAgJCgnci13JykudGV4dENvbnRlbnQgPSBmbXQoUzEuVywxKSsnIEonOwogICQoJ3ItcGUnKS50ZXh0Q29udGVudCA9IGZtdChwZSwxKSsnIEonOwogICQoJ3Ita2UnKS50ZXh0Q29udGVudCA9IGZtdChrZSwxKSsnIEonOwogICQoJ3ItdG90JykudGV4dENvbnRlbnQgPSBmbXQocGUra2UsMSkrJyBKJzsKICAkKCdiLWxpZnQnKS5kaXNhYmxlZCA9IFMxLnBoYXNlIT09J3Jlc3QnOwogICQoJ2ItZHJvcCcpLmRpc2FibGVkID0gUzEucGhhc2UhPT0ndG9wJzsKICAkKCdzLW0nKS5kaXNhYmxlZCA9ICQoJ3MtaCcpLmRpc2FibGVkID0gKFMxLnBoYXNlIT09J3Jlc3QnKTsKfQpmdW5jdGlvbiBkcmF3MSgpewogIGNvbnN0IGMgPSAkKCdjMScpOyBjb25zdCB7Y3R4LHcsaH0gPSBzZXR1cENhbnZhcyhjKTsKICBjb25zdCBuYXJyb3cgPSB3IDwgNTYwOwogIC8vIHNjZW5lIHJlZ2lvbiAocmlnaHQgc2lkZSBpbiBSVEwpIGFuZCBiYXJzIHJlZ2lvbgogIGNvbnN0IHNjID0gbmFycm93ID8ge3gwOjEwLCB4MTp3LTEwLCB5MDoxMCwgeTE6aCowLjU1fSA6IHt4MDp3KjAuNTIsIHgxOnctMTAsIHkwOjEwLCB5MTpoLTEwfTsKICBjb25zdCBiciA9IG5hcnJvdyA/IHt4MDoxMCwgeDE6dy0xMCwgeTA6aCowLjU4LCB5MTpoLTZ9IDoge3gwOjEwLCB4MTp3KjAuNDgsIHkwOjEwLCB5MTpoLTEwfTsKICAvLyAtLS0gc2NlbmUKICBjb25zdCBmbG9vclkgPSBzYy55MS0yMiwgdG9wWSA9IHNjLnkwKzMwLCBITUFYID0gMTA7CiAgY29uc3QgcHhtID0gKGZsb29yWS10b3BZKS9ITUFYOwogIGN0eC5maWxsU3R5bGUgPSBjc3MoJy0tc3RlZWwnKTsgY3R4LmZpbGxSZWN0KHNjLngwLCBmbG9vclksIHNjLngxLXNjLngwLCA0KTsKICAvLyBydWxlcgogIGNvbnN0IHJ4ID0gc2MueDArNDY7CiAgY3R4LnN0cm9rZVN0eWxlID0gY3NzKCctLW11dGVkJyk7IGN0eC5saW5lV2lkdGg9MTsKICBjdHguYmVnaW5QYXRoKCk7IGN0eC5tb3ZlVG8ocngsIGZsb29yWSk7IGN0eC5saW5lVG8ocngsIHRvcFkpOyBjdHguc3Ryb2tlKCk7CiAgY3R4LmZvbnQgPSBGT05UKDcwMCwxMSk7IGN0eC5maWxsU3R5bGUgPSBjc3MoJy0tbXV0ZWQnKTsKICBjb25zdCBycyA9IG5pY2VTdGVwKEhNQVgsIE1hdGguZmxvb3IoKGZsb29yWS10b3BZKS8zNCkpOwogIGZvcihsZXQgaz0wO2s8PUhNQVgrMWUtOTtrKz1ycyl7CiAgICBjb25zdCB5eSA9IGZsb29yWS1rKnB4bTsKICAgIGN0eC5iZWdpblBhdGgoKTsgY3R4Lm1vdmVUbyhyeC01LHl5KTsgY3R4LmxpbmVUbyhyeCx5eSk7IGN0eC5zdHJva2UoKTsKICAgIGx0clRleHQoY3R4LCBTdHJpbmcoayksIHJ4LTgsIHl5KzQsICdyaWdodCcpOwogIH0KICBjdHguZm9udCA9IEZPTlQoODAwLDEyKTsgY3R4LmZpbGxTdHlsZT1jc3MoJy0taW5rJyk7CiAgbHRyVGV4dChjdHgsJ1ttXScsIHJ4LTgsIHRvcFktMTAsICdyaWdodCcpOwogIC8vIHRhcmdldCBoZWlnaHQgbGluZQogIGNvbnN0IHR5ID0gZmxvb3JZIC0gUzEuaCpweG07CiAgY3R4LnN0cm9rZVN0eWxlID0gY3NzKCctLWdvbGQnKTsgY3R4LnNldExpbmVEYXNoKFs2LDVdKTsgY3R4LmxpbmVXaWR0aD0yOwogIGN0eC5iZWdpblBhdGgoKTsgY3R4Lm1vdmVUbyhyeCwgdHkpOyBjdHgubGluZVRvKHNjLngxLTEwLCB0eSk7IGN0eC5zdHJva2UoKTsgY3R4LnNldExpbmVEYXNoKFtdKTsKICBjdHguZm9udCA9IEZPTlQoODAwLDEzKTsgY3R4LmZpbGxTdHlsZSA9IGNzcygnLS1nb2xkJyk7CiAgbHRyVGV4dChjdHgsICdoID0gJytmbXQoUzEuaCwxKSsnIG0nLCBzYy54MS0xMCwgdHktNywgJ3JpZ2h0Jyk7CiAgLy8gYmxvY2sKICBjb25zdCBicyA9IDI2ICsgNCpTMS5tOwogIGNvbnN0IGJ4ID0gKHNjLngwK3NjLngxKS8yICsgMTAgLSBicy8yOwogIGNvbnN0IGJ5ID0gZmxvb3JZIC0gUzEueSpweG0gLSBiczsKICBjdHguZmlsbFN0eWxlID0gY3NzKCctLW5hdnknKTsgY3R4LmZpbGxSZWN0KGJ4LCBieSwgYnMsIGJzKTsKICBjdHguZmlsbFN0eWxlID0gJyNmZmYnOyBjdHguZm9udCA9IEZPTlQoODAwLDEyKTsKICBsdHJUZXh0KGN0eCwgZm10KFMxLm0sMSkrJyBrZycsIGJ4K2JzLzIsIGJ5K2JzLzIrNCwgJ2NlbnRlcicpOwogIC8vIGhhbmQgcm9wZSBkdXJpbmcgbGlmdAogIGlmKFMxLnBoYXNlPT09J2xpZnRpbmcnIHx8IFMxLnBoYXNlPT09J3RvcCcpewogICAgY3R4LnN0cm9rZVN0eWxlID0gY3NzKCctLXRlcnJhJyk7IGN0eC5saW5lV2lkdGg9Mi41OwogICAgY3R4LmJlZ2luUGF0aCgpOyBjdHgubW92ZVRvKGJ4K2JzLzIsIGJ5KTsgY3R4LmxpbmVUbyhieCticy8yLCBNYXRoLm1heChzYy55MCs0LCBieS0yNikpOyBjdHguc3Ryb2tlKCk7CiAgICBjdHguZm9udCA9IEZPTlQoODAwLDEyKTsgY3R4LmZpbGxTdHlsZSA9IGNzcygnLS10ZXJyYScpOwogICAgaGVUZXh0KGN0eCwn15vXldeXINeU15nXkycsIGJ4K2JzLzItOCwgTWF0aC5tYXgoc2MueTArMTQsIGJ5LTE0KSwgJ3JpZ2h0Jyk7CiAgfQogIGlmKFMxLnBoYXNlPT09J2ZhbGxpbmcnfHxTMS5waGFzZT09PSdsYW5kZWQnKXsKICAgIC8vIHZlbG9jaXR5IGFycm93CiAgICBjb25zdCBMID0gNCpTMS52OyBpZihMPjIpewogICAgICBjdHguc3Ryb2tlU3R5bGUgPSBjc3MoJy0tZ3JlZW4nKTsgY3R4LmZpbGxTdHlsZT1jc3MoJy0tZ3JlZW4nKTsgY3R4LmxpbmVXaWR0aD0zOwogICAgICBjb25zdCBheCA9IGJ4K2JzKzE0LCBheTAgPSBieSticy8yLCBheTEgPSBheTArTDsKICAgICAgY3R4LmJlZ2luUGF0aCgpOyBjdHgubW92ZVRvKGF4LGF5MCk7IGN0eC5saW5lVG8oYXgsYXkxKTsgY3R4LnN0cm9rZSgpOwogICAgICBjdHguYmVnaW5QYXRoKCk7IGN0eC5tb3ZlVG8oYXgtNixheTEtOCk7IGN0eC5saW5lVG8oYXgrNixheTEtOCk7IGN0eC5saW5lVG8oYXgsYXkxKzIpOyBjdHguZmlsbCgpOwogICAgfQogIH0KICAvLyAtLS0gYmFycwogIGNvbnN0IHBlID0gUzEubSpnKlMxLnksIGtlID0gMC41KlMxLm0qUzEudipTMS52OwogIGNvbnN0IEVtYXggPSBNYXRoLm1heCgxLCBTMS5tKmcqUzEuaCkqMS4xODsKICBjb25zdCBiYXJzID0gWwogICAge3Q6J9ei15HXldeT16og15TXmdeTJywgdjpTMS5XLCBjOmNzcygnLS10ZXJyYScpfSwKICAgIHt0OifXpNeV15jXoNem15nXkNec15nXqicsIHY6cGUsIGM6Y3NzKCctLW5hdnknKX0sCiAgICB7dDon16fXmdeg15jXmdeqJywgdjprZSwgYzpjc3MoJy0tZ3JlZW4nKX0sCiAgICB7dDon16HXm9eV150nLCB2OnBlK2tlLCBjOmNzcygnLS1nb2xkJyl9LAogIF07CiAgY29uc3QgYmFzZVkgPSBici55MS0yNiwgdG9wQiA9IGJyLnkwKzI0OwogIGNvbnN0IHNsb3QgPSAoYnIueDEtYnIueDApL2JhcnMubGVuZ3RoLCBidyA9IE1hdGgubWluKDU2LCBzbG90KjAuNTUpOwogIGN0eC5zdHJva2VTdHlsZSA9IGNzcygnLS1tdXRlZCcpOyBjdHgubGluZVdpZHRoPTE7CiAgY3R4LmJlZ2luUGF0aCgpOyBjdHgubW92ZVRvKGJyLngwLCBiYXNlWSk7IGN0eC5saW5lVG8oYnIueDEsIGJhc2VZKTsgY3R4LnN0cm9rZSgpOwogIC8vIGJhcnMgb3JkZXJlZCByaWdodC10by1sZWZ0CiAgYmFycy5mb3JFYWNoKChiLGkpPT57CiAgICBjb25zdCBjeCA9IGJyLngxIC0gc2xvdCooaSswLjUpOwogICAgY29uc3QgaGggPSAoYi52L0VtYXgpKihiYXNlWS10b3BCKTsKICAgIGN0eC5maWxsU3R5bGUgPSBiLmM7IGN0eC5maWxsUmVjdChjeC1idy8yLCBiYXNlWS1oaCwgYncsIGhoKTsKICAgIGN0eC5mb250ID0gRk9OVCg4MDAsMTIpOyBjdHguZmlsbFN0eWxlID0gY3NzKCctLWluaycpOwogICAgaGVUZXh0KGN0eCwgYi50LCBjeCwgYmFzZVkrMTcsICdjZW50ZXInKTsKICAgIGx0clRleHQoY3R4LCBmbXQoYi52LDApKycgSicsIGN4LCBiYXNlWS1oaC02LCAnY2VudGVyJyk7CiAgfSk7CiAgY3R4LmZvbnQgPSBGT05UKDgwMCwxMyk7IGN0eC5maWxsU3R5bGU9Y3NzKCctLWluaycpOwogIGhlVGV4dChjdHgsJ9eQ16DXqNeS15nXlCcsIGJyLngxLTQsIGJyLnkwKzEyLCAncmlnaHQnKTsKfQpmdW5jdGlvbiBzdGVwMSh0cyl7CiAgY29uc3QgYSA9IFMxLmFuaW07IGlmKCFhKSByZXR1cm47CiAgY29uc3QgZWwgPSAodHMgLSBhLnQwKS8xMDAwOwogIGlmKFMxLnBoYXNlPT09J2xpZnRpbmcnKXsKICAgIGNvbnN0IGYgPSBNYXRoLm1pbigxLCBlbC8xLjYpOwogICAgUzEueSA9IFMxLmgqZjsgUzEudiA9IDA7IFMxLlcgPSBTMS5tKmcqUzEueTsKICAgIGlmKGY+PTEpeyBTMS5waGFzZT0ndG9wJzsgUzEuYW5pbT1udWxsOyB9CiAgfSBlbHNlIGlmKFMxLnBoYXNlPT09J2ZhbGxpbmcnKXsKICAgIGNvbnN0IHRSZWFsID0gZWwgLyBhLnNsb3c7CiAgICBTMS55ID0gTWF0aC5tYXgoMCwgUzEuaCAtIDAuNSpnKnRSZWFsKnRSZWFsKTsKICAgIFMxLnYgPSBNYXRoLnNxcnQoMipnKihTMS5oIC0gUzEueSkpOwogICAgaWYoUzEueTw9MCl7IFMxLnk9MDsgUzEudj1NYXRoLnNxcnQoMipnKlMxLmgpOyBTMS5waGFzZT0nbGFuZGVkJzsgUzEuYW5pbT1udWxsOyB9CiAgfQogIHVwZDEoKTsgcmVkcmF3KCk7CiAgaWYoUzEuYW5pbSkgcmVxdWVzdEFuaW1hdGlvbkZyYW1lKHN0ZXAxKTsKfQokKCdiLWxpZnQnKS5vbmNsaWNrID0gKCk9PnsgUzEucGhhc2U9J2xpZnRpbmcnOyBTMS5hbmltPXt0MDpwZXJmb3JtYW5jZS5ub3coKX07ICQoJ3Nsb3dtbycpLnRleHRDb250ZW50PScnOyByZXF1ZXN0QW5pbWF0aW9uRnJhbWUoc3RlcDEpOyB9OwokKCdiLWRyb3AnKS5vbmNsaWNrID0gKCk9PnsKICBjb25zdCB0ZiA9IE1hdGguc3FydCgyKlMxLmgvZyksIHNsb3cgPSBNYXRoLm1heCgxLCAxLjYvdGYpOwogIFMxLnBoYXNlPSdmYWxsaW5nJzsgUzEuYW5pbT17dDA6cGVyZm9ybWFuY2Uubm93KCksIHNsb3d9OwogICQoJ3Nsb3dtbycpLnRleHRDb250ZW50ID0gc2xvdz4xLjA1ID8gJ9eU16DXpNeZ15zXlCDXlNeQ157Xmdeq15nXqiDXoNee16nXm9eqICcrdGYudG9GaXhlZCgyKSsnINep16DXmdeV16o7INee15XXpteSINeR15TXmdec15XXmiDXkNeZ15jXmS4nIDogJ9eU16DXpNeZ15zXlCDXoNee16nXm9eqICcrdGYudG9GaXhlZCgyKSsnINep16DXmdeV16ouJzsKICByZXF1ZXN0QW5pbWF0aW9uRnJhbWUoc3RlcDEpOwp9OwokKCdiLXJlc2V0MScpLm9uY2xpY2sgPSAoKT0+eyBPYmplY3QuYXNzaWduKFMxLHt5OjAsdjowLFc6MCxwaGFzZToncmVzdCcsYW5pbTpudWxsfSk7ICQoJ3Nsb3dtbycpLnRleHRDb250ZW50PScnOyB1cGQxKCk7IHJlZHJhdygpOyB9OwokKCdzLW0nKS5vbmlucHV0ID0gZT0+eyBTMS5tPStlLnRhcmdldC52YWx1ZTsgJCgndi1tJykudGV4dENvbnRlbnQ9Zm10KFMxLm0sMSkrJyBrZyc7IHVwZDEoKTsgcmVkcmF3KCk7IH07CiQoJ3MtaCcpLm9uaW5wdXQgPSBlPT57IFMxLmg9K2UudGFyZ2V0LnZhbHVlOyAkKCd2LWgnKS50ZXh0Q29udGVudD1mbXQoUzEuaCwxKSsnIG0nOyB1cGQxKCk7IHJlZHJhdygpOyB9OwoKLyogPT09PT09PT09PT09PT09PT0gVEFCIDI6IHBpc3RvbiAmIHdlaWdodHMgPT09PT09PT09PT09PT09PT0gKi8KY29uc3QgTlJUID0gNC4wMDsgICAgICAgICAgICAvLyBMwrdhdG0gIChuID0gMC4xNjI1IG1vbCBhdCAzMDAgSykKY29uc3QgS01BWCA9IDYsIERQID0gMC41LCBQQVRNID0gMS4wOwpjb25zdCBTMiA9IHtrOktNQVgsIFY6MS4wMCwgc2VnczpbXSwgbGFzdDpudWxsLCB3dDowLCBhbmltOm51bGx9Owpjb25zdCBwZXh0ID0gayA9PiBQQVRNICsgRFAqazsKZnVuY3Rpb24gdXBkMigpewogICQoJ3IyLWsnKS50ZXh0Q29udGVudCA9IFN0cmluZyhTMi5rKTsKICAkKCdyMi1wZXh0JykudGV4dENvbnRlbnQgPSBmbXQocGV4dChTMi5rKSwyKSsnIGF0bSc7CiAgJCgncjItdicpLnRleHRDb250ZW50ID0gZm10KFMyLlYsMikrJyBMJzsKICBjb25zdCBMID0gUzIubGFzdDsKICBpZihMKXsKICAgIGNvbnN0IGRWID0gTC5WZi1MLlZpLCB3ID0gLUwuUCpkVjsKICAgICQoJ3IyLWR2JykudGV4dENvbnRlbnQgPSBzZ24oZFYsMikrJyBMJzsKICAgICQoJ3IyLXcnKS50ZXh0Q29udGVudCA9IHNnbih3LDIpKycgTMK3YXRtJzsKICAgICQoJ3IyLXdqJykudGV4dENvbnRlbnQgPSBzZ24odypMQVRNLDApKycgSic7CiAgICAkKCdyMi13bScpLnRleHRDb250ZW50ID0gZm10KE1hdGguYWJzKChMLlAtUEFUTSkqZFYpLDIpKycgTMK3YXRtJzsKICAgICQoJ3IyLXdhJykudGV4dENvbnRlbnQgPSBmbXQoTWF0aC5hYnMoUEFUTSpkViksMikrJyBMwrdhdG0nOwogIH0gZWxzZSBbJ3IyLWR2JywncjItdycsJ3IyLXdqJywncjItd20nLCdyMi13YSddLmZvckVhY2goaWQ9PiQoaWQpLnRleHRDb250ZW50PSfigJQnKTsKICAkKCdyMi13dCcpLnRleHRDb250ZW50ID0gc2duKFMyLnd0LDIpKycgTMK3YXRtJzsKICBjb25zdCBidXN5ID0gISFTMi5hbmltOwogICQoJ2ItcmVtMScpLmRpc2FibGVkID0gYnVzeSB8fCBTMi5rPT09MDsgJCgnYi1yZW1hbGwnKS5kaXNhYmxlZCA9IGJ1c3kgfHwgUzIuaz09PTA7CiAgJCgnYi1hZGQxJykuZGlzYWJsZWQgPSBidXN5IHx8IFMyLms9PT1LTUFYOyAkKCdiLWFkZGFsbCcpLmRpc2FibGVkID0gYnVzeSB8fCBTMi5rPT09S01BWDsKfQpmdW5jdGlvbiBzZXRXZWlnaHRzKGtOZXcpewogIGlmKFMyLmFuaW0gfHwga05ldz09PVMyLmspIHJldHVybjsKICBjb25zdCBQID0gcGV4dChrTmV3KSwgVmkgPSBTMi5WLCBWZiA9IE5SVC9QOwogIFMyLmsgPSBrTmV3OwogIGNvbnN0IHNlZyA9IHtQLCBWaSwgVmZ9OyBTMi5zZWdzLnB1c2goc2VnKTsgUzIubGFzdCA9IHNlZzsKICBTMi53dCArPSAtUCooVmYtVmkpOwogIFMyLmFuaW0gPSB7dDA6cGVyZm9ybWFuY2Uubm93KCksIFZpLCBWZn07CiAgcmVxdWVzdEFuaW1hdGlvbkZyYW1lKHN0ZXAyKTsgdXBkMigpOwp9CmZ1bmN0aW9uIHN0ZXAyKHRzKXsKICBjb25zdCBhID0gUzIuYW5pbTsgaWYoIWEpIHJldHVybjsKICBjb25zdCBmID0gTWF0aC5taW4oMSwgKHRzLWEudDApLzEzMDApLCBlID0gMS1NYXRoLnBvdygxLWYsMyk7CiAgUzIuViA9IGEuVmkgKyAoYS5WZi1hLlZpKSplOwogIGlmKGY+PTEpeyBTMi5WID0gYS5WZjsgUzIuYW5pbT1udWxsOyB9CiAgdXBkMigpOyByZWRyYXcoKTsKICBpZihTMi5hbmltKSByZXF1ZXN0QW5pbWF0aW9uRnJhbWUoc3RlcDIpOwp9CiQoJ2ItcmVtMScpLm9uY2xpY2sgPSAoKT0+c2V0V2VpZ2h0cyhTMi5rLTEpOwokKCdiLWFkZDEnKS5vbmNsaWNrID0gKCk9PnNldFdlaWdodHMoUzIuaysxKTsKJCgnYi1yZW1hbGwnKS5vbmNsaWNrID0gKCk9PnNldFdlaWdodHMoMCk7CiQoJ2ItYWRkYWxsJykub25jbGljayA9ICgpPT5zZXRXZWlnaHRzKEtNQVgpOwokKCdiLXJlc2V0MicpLm9uY2xpY2sgPSAoKT0+eyBPYmplY3QuYXNzaWduKFMyLHtrOktNQVgsVjoxLjAwLHNlZ3M6W10sbGFzdDpudWxsLHd0OjAsYW5pbTpudWxsfSk7IHVwZDIoKTsgcmVkcmF3KCk7IH07CgpmdW5jdGlvbiBkcmF3MigpewogIGNvbnN0IGMgPSAkKCdjMicpOyBjb25zdCB7Y3R4LHcsaH0gPSBzZXR1cENhbnZhcyhjKTsKICBjb25zdCBuYXJyb3cgPSB3IDwgNTYwOwogIGNvbnN0IGN5ID0gbmFycm93ID8ge3gwOjEwLCB4MTp3LTEwLCB5MDo2LCB5MTpoKjAuNDZ9IDoge3gwOncqMC42MCwgeDE6dy04LCB5MDo2LCB5MTpoLTZ9OwogIGNvbnN0IGdyID0gbmFycm93ID8ge3gwOjUyLCB4MTp3LTI0LCB5MDpoLTQ2LCB5MTpoKjAuNTIrMzB9IDoge3gwOjU2LCB4MTp3KjAuNTUsIHkwOmgtNDYsIHkxOjQ0fTsKICAvLyAtLS0tIGN5bGluZGVyCiAgY29uc3QgVk1BWEQgPSA0LjM7CiAgY29uc3QgY3cgPSBNYXRoLm1pbigxNTAsIChjeS54MS1jeS54MCkqMC40Mik7CiAgY29uc3QgY3htID0gKGN5LngwK2N5LngxKS8yICsgKG5hcnJvdz8zMDoyMCk7CiAgY29uc3QgYmFzZSA9IGN5LnkxIC0gMTIsIHRvcFJvb20gPSBjeS55MCArIDg7CiAgY29uc3Qgd0ggPSBuYXJyb3cgPyAxMCA6IDE0OyAgICAgICAgICAgICAgICAgLy8gd2VpZ2h0IGJsb2NrIGhlaWdodAogIGNvbnN0IHBpc3RvbkggPSAxMDsKICBjb25zdCBhdmFpbCA9IGJhc2UgLSB0b3BSb29tIC0gS01BWCp3SCAtIHBpc3RvbkggLSAyNjsKICBjb25zdCBjb2xIID0gUzIuVi9WTUFYRCphdmFpbDsKICBjb25zdCBwaXN0WSA9IGJhc2UgLSBjb2xIIC0gcGlzdG9uSDsKICAvLyB3YWxscwogIGN0eC5maWxsU3R5bGUgPSBjc3MoJy0tZ2FzJyk7IGN0eC5maWxsUmVjdChjeG0tY3cvMiwgYmFzZS1jb2xILCBjdywgY29sSCk7CiAgY3R4LnN0cm9rZVN0eWxlID0gY3NzKCctLXN0ZWVsJyk7IGN0eC5saW5lV2lkdGggPSA0OwogIGNvbnN0IHdhbGxUb3AgPSBiYXNlIC0gYXZhaWwgLSBwaXN0b25IIC0gS01BWCp3SCAtIDEwOwogIGN0eC5iZWdpblBhdGgoKTsgY3R4Lm1vdmVUbyhjeG0tY3cvMi0yLCB3YWxsVG9wKTsgY3R4LmxpbmVUbyhjeG0tY3cvMi0yLCBiYXNlKzIpOwogIGN0eC5saW5lVG8oY3htK2N3LzIrMiwgYmFzZSsyKTsgY3R4LmxpbmVUbyhjeG0rY3cvMisyLCB3YWxsVG9wKTsgY3R4LnN0cm9rZSgpOwogIC8vIGdhcyBsYWJlbAogIGN0eC5maWxsU3R5bGUgPSBjc3MoJy0taW5rJyk7IGN0eC5mb250ID0gRk9OVCg4MDAsMTMpOwogIGlmKGNvbEggPiA0MCl7CiAgICBoZVRleHQoY3R4LCfXkteWJywgY3htLCBiYXNlLWNvbEgvMi00LCAnY2VudGVyJyk7CiAgICBsdHJUZXh0KGN0eCwgZm10KG5ydFAoUzIuViksMikrJyBhdG0nLCBjeG0sIGJhc2UtY29sSC8yKzEzLCAnY2VudGVyJyk7CiAgfQogIC8vIHBpc3RvbgogIGN0eC5maWxsU3R5bGUgPSBjc3MoJy0tbmF2eScpOyBjdHguZmlsbFJlY3QoY3htLWN3LzIsIHBpc3RZLCBjdywgcGlzdG9uSCk7CiAgLy8gd2VpZ2h0cwogIGZvcihsZXQgaT0wO2k8UzIuaztpKyspewogICAgY3R4LmZpbGxTdHlsZSA9IGklMiA/IGNzcygnLS10ZXJyYScpIDogJyM5YzNjMjQnOwogICAgY3R4LmZpbGxSZWN0KGN4bS1jdy8yKzEyLCBwaXN0WS0oaSsxKSp3SCwgY3ctMjQsIHdILTEpOwogIH0KICAvLyBhdG1vc3BoZXJlIGFycm93cwogIGNvbnN0IGF5ID0gcGlzdFkgLSBTMi5rKndIIC0gNjsKICBjdHguc3Ryb2tlU3R5bGUgPSBjc3MoJy0tbXV0ZWQnKTsgY3R4LmZpbGxTdHlsZSA9IGNzcygnLS1tdXRlZCcpOyBjdHgubGluZVdpZHRoPTI7CiAgWy0wLjMsMCwwLjNdLmZvckVhY2goZj0+ewogICAgY29uc3QgYXggPSBjeG0rZipjdzsKICAgIGN0eC5iZWdpblBhdGgoKTsgY3R4Lm1vdmVUbyhheCwgYXktMTgpOyBjdHgubGluZVRvKGF4LCBheS00KTsgY3R4LnN0cm9rZSgpOwogICAgY3R4LmJlZ2luUGF0aCgpOyBjdHgubW92ZVRvKGF4LTQsIGF5LTkpOyBjdHgubGluZVRvKGF4KzQsIGF5LTkpOyBjdHgubGluZVRvKGF4LCBheS0yKTsgY3R4LmZpbGwoKTsKICB9KTsKICBjdHguZm9udCA9IEZPTlQoNzAwLDEyKTsgY3R4LmZpbGxTdHlsZSA9IGNzcygnLS1tdXRlZCcpOwogIGhlVGV4dChjdHgsJ9eQ15jXnteV16HXpNeo15QnLCBjeG0tY3cvMi04LCBNYXRoLm1heChjeS55MCsxMiwgYXktOCksICdyaWdodCcpOwogIC8vIHJlbW92ZWQgd2VpZ2h0cyBzaGVsZiAobGVmdCBvZiBjeWxpbmRlcikKICBjb25zdCByZW1vdmVkID0gS01BWCAtIFMyLms7CiAgaWYocmVtb3ZlZD4wKXsKICAgIGNvbnN0IHN4ID0gY3htLWN3LzItMTQtNTA7CiAgICBjdHguZmlsbFN0eWxlID0gY3NzKCctLW11dGVkJyk7CiAgICBmb3IobGV0IGk9MDtpPHJlbW92ZWQ7aSsrKXsKICAgICAgY3R4LmZpbGxTdHlsZSA9IGNzcygnLS10ZXJyYScpOyBjdHguZ2xvYmFsQWxwaGEgPSAwLjU7CiAgICAgIGN0eC5maWxsUmVjdChzeCwgYmFzZS0oaSsxKSp3SCwgNDQsIHdILTEpOyBjdHguZ2xvYmFsQWxwaGE9MTsKICAgIH0KICAgIGN0eC5mb250ID0gRk9OVCg3MDAsMTEpOyBjdHguZmlsbFN0eWxlID0gY3NzKCctLW11dGVkJyk7CiAgICBoZVRleHQoY3R4LCfXlNeV16HXqNeVJywgc3grMjIsIGJhc2UtcmVtb3ZlZCp3SC02LCAnY2VudGVyJyk7CiAgfQogIC8vIC0tLS0gUOKAk1YgZ3JhcGgKICBjb25zdCB7WCxZfSA9IHB2RnJhbWUoY3R4LCBnci54MCwgZ3IueTAsIGdyLngxLCBnci55MSwgNC41LCA0LjUpOwogIC8vIGlzb3RoZXJtCiAgY3R4LnN0cm9rZVN0eWxlID0gY3NzKCctLW11dGVkJyk7IGN0eC5zZXRMaW5lRGFzaChbNSw1XSk7IGN0eC5saW5lV2lkdGg9MS44OwogIGN0eC5iZWdpblBhdGgoKTsgZm9yKGxldCBWPTAuODk7IFY8PTQuNTsgVis9MC4wMSl7IGNvbnN0IFA9TlJUL1Y7IFY8MC44OTU/Y3R4Lm1vdmVUbyhYKFYpLFkoUCkpOmN0eC5saW5lVG8oWChWKSxZKFApKTsgfSBjdHguc3Ryb2tlKCk7IGN0eC5zZXRMaW5lRGFzaChbXSk7CiAgLy8gc2VnbWVudHMKICBTMi5zZWdzLmZvckVhY2goKHMsaSk9PnsKICAgIGNvbnN0IGN1ciA9IChpPT09UzIuc2Vncy5sZW5ndGgtMSk7CiAgICBjb25zdCBWZW5kID0gY3VyICYmIFMyLmFuaW0gPyBTMi5WIDogcy5WZjsKICAgIGNvbnN0IGV4cCA9IHMuVmYgPiBzLlZpOwogICAgaWYoY3VyKXsKICAgICAgY3R4LmZpbGxTdHlsZSA9IGV4cCA/ICdyZ2JhKDE4NCw3Miw0NCwwLjI4KScgOiAncmdiYSg0NiwxMTEsNjQsMC4yOCknOwogICAgICBjb25zdCB4YSA9IFgoTWF0aC5taW4ocy5WaSxWZW5kKSksIHhiID0gWChNYXRoLm1heChzLlZpLFZlbmQpKTsKICAgICAgY3R4LmZpbGxSZWN0KHhhLCBZKHMuUCksIHhiLXhhLCBnci55MC1ZKHMuUCkpOwogICAgfQogICAgY3R4LnN0cm9rZVN0eWxlID0gZXhwID8gY3NzKCctLXRlcnJhJykgOiBjc3MoJy0tZ3JlZW4nKTsgY3R4LmxpbmVXaWR0aCA9IGN1cj8zOjI7CiAgICBjdHguZ2xvYmFsQWxwaGEgPSBjdXI/MTowLjU1OwogICAgY3R4LmJlZ2luUGF0aCgpOyBjdHgubW92ZVRvKFgocy5WaSksWShzLlApKTsgY3R4LmxpbmVUbyhYKFZlbmQpLFkocy5QKSk7IGN0eC5zdHJva2UoKTsKICAgIGN0eC5nbG9iYWxBbHBoYSA9IDE7CiAgfSk7CiAgLy8gY3VycmVudCBzdGF0ZSBwb2ludAogIGN0eC5maWxsU3R5bGUgPSBjc3MoJy0tZ29sZCcpOwogIGN0eC5iZWdpblBhdGgoKTsgY3R4LmFyYyhYKFMyLlYpLCBZKG5ydFAoUzIuVikpLCBjbGFtcFIoNiksIDAsIDIqTWF0aC5QSSk7IGN0eC5maWxsKCk7CiAgbGVnZW5kKGN0eCwgWwogICAge3Q6J9eU15DXmdeW15XXqteo157XlCcsIGM6Y3NzKCctLW11dGVkJyksIGRhc2g6WzUsNV19LAogICAge3Q6J9eU15zXl9elINeU15fXmdem15XXoNeZINeR15TXqtek16nXmNeV16onLCBjOmNzcygnLS10ZXJyYScpfSwKICAgIHt0OifXlNec15fXpSDXlNeX15nXpteV16DXmSDXkdeT15fXmdeh15QnLCBjOmNzcygnLS1ncmVlbicpfSwKICBdLCBnci54MSwgZ3IueTErNik7Cn0KZnVuY3Rpb24gbnJ0UChWKXsgcmV0dXJuIE5SVC9WOyB9CgovKiA9PT09PT09PT09PT09PT09PSBUQUIgMzogc3RlcHMgPT09PT09PT09PT09PT09PT0gKi8KY29uc3QgUzMgPSB7bjoxLCByZXY6ZmFsc2UsIGV4cDp0cnVlfTsKZnVuY3Rpb24gcGF0aDMoKXsKICBjb25zdCBQMCA9IFMzLmV4cD80OjEsIFAxID0gUzMuZXhwPzE6NDsKICBjb25zdCBzdGVwcz1bXTsgbGV0IFYgPSBOUlQvUDA7CiAgZm9yKGxldCBqPTE7ajw9UzMubjtqKyspewogICAgY29uc3QgUCA9IFAwICsgKFAxLVAwKSpqL1MzLm4sIFZuID0gTlJUL1A7CiAgICBzdGVwcy5wdXNoKHtQLCBWaTpWLCBWZjpWbn0pOyBWID0gVm47CiAgfQogIHJldHVybiBzdGVwczsKfQpjb25zdCBXUkVWID0gTlJUKk1hdGgubG9nKDQpOwpmdW5jdGlvbiB1cGQzKCl7CiAgJCgndi1uJykudGV4dENvbnRlbnQgPSBTMy5yZXYgPyAn4oieJyA6IFN0cmluZyhTMy5uKTsKICAkKCdzLW4nKS5kaXNhYmxlZCA9IFMzLnJldjsKICBjb25zdCBXID0gUzMucmV2ID8gV1JFViA6IHBhdGgzKCkucmVkdWNlKChhLHMpPT5hK3MuUCpNYXRoLmFicyhzLlZmLXMuVmkpLDApOwogICQoJ3IzLWZyb20nKS50ZXh0Q29udGVudCA9IFMzLmV4cCA/ICcxLjAwIEwsIDQuMDAgYXRtJyA6ICc0LjAwIEwsIDEuMDAgYXRtJzsKICAkKCdyMy10bycpLnRleHRDb250ZW50ICAgPSBTMy5leHAgPyAnNC4wMCBMLCAxLjAwIGF0bScgOiAnMS4wMCBMLCA0LjAwIGF0bSc7CiAgJCgncjMtdycpLnRleHRDb250ZW50ID0gZm10KFcsMikrJyBMwrdhdG0nOwogICQoJ3IzLXdqJykudGV4dENvbnRlbnQgPSBmbXQoVypMQVRNLDApKycgSic7CiAgJCgncjMtcmV2JykudGV4dENvbnRlbnQgPSBmbXQoV1JFViwyKSsnIEzCt2F0bSc7CiAgJCgnbS1leHAnKS5zZXRBdHRyaWJ1dGUoJ2FyaWEtcHJlc3NlZCcsIFN0cmluZyhTMy5leHApKTsgJCgnbS1leHAnKS50ZXh0Q29udGVudCA9IFMzLmV4cD8n15TXqtek16nXmNeV16og4pyTJzon15TXqtek16nXmNeV16onOwogICQoJ20tY21wJykuc2V0QXR0cmlidXRlKCdhcmlhLXByZXNzZWQnLCBTdHJpbmcoIVMzLmV4cCkpOyAkKCdtLWNtcCcpLnRleHRDb250ZW50ID0gIVMzLmV4cD8n15PXl9eZ16HXlCDinJMnOifXk9eX15nXodeUJzsKICAkKCdtLXJldicpLnNldEF0dHJpYnV0ZSgnYXJpYS1wcmVzc2VkJywgU3RyaW5nKFMzLnJldikpOyAkKCdtLXJldicpLnRleHRDb250ZW50ID0gUzMucmV2PyfXkNeZ16DXodeV16Mg16nXnNeR15nXnSDigJQg16TXldei15wg4pyTJzon15DXmdeg16HXldejINep15zXkdeZ150g4oCUINeb15HXldeZJzsKfQpmdW5jdGlvbiBkcmF3MygpewogIGNvbnN0IGMgPSAkKCdjMycpOyBjb25zdCB7Y3R4LHcsaH0gPSBzZXR1cENhbnZhcyhjKTsKICBjb25zdCB7WCxZfSA9IHB2RnJhbWUoY3R4LCA1NiwgaC00Niwgdy0yNCwgNDQsIDQuNSwgNC41KTsKICBjb25zdCBmaWxsQyA9IFMzLmV4cCA/ICdyZ2JhKDE4NCw3Miw0NCwwLjI1KScgOiAncmdiYSg0NiwxMTEsNjQsMC4yNSknOwogIGNvbnN0IGxpbmVDID0gUzMuZXhwID8gY3NzKCctLXRlcnJhJykgOiBjc3MoJy0tZ3JlZW4nKTsKICBpZihTMy5yZXYpewogICAgY3R4LmZpbGxTdHlsZSA9IGZpbGxDOyBjdHguYmVnaW5QYXRoKCk7IGN0eC5tb3ZlVG8oWCgxKSxZKDApKTsKICAgIGZvcihsZXQgVj0xOyBWPD00LjAwMDE7IFYrPTAuMDEpIGN0eC5saW5lVG8oWChWKSxZKE5SVC9WKSk7CiAgICBjdHgubGluZVRvKFgoNCksWSgwKSk7IGN0eC5jbG9zZVBhdGgoKTsgY3R4LmZpbGwoKTsKICB9IGVsc2UgewogICAgY29uc3Qgc3QgPSBwYXRoMygpOwogICAgY3R4LmZpbGxTdHlsZSA9IGZpbGxDOwogICAgc3QuZm9yRWFjaChzPT57IGNvbnN0IHhhPVgoTWF0aC5taW4ocy5WaSxzLlZmKSksIHhiPVgoTWF0aC5tYXgocy5WaSxzLlZmKSk7IGN0eC5maWxsUmVjdCh4YSxZKHMuUCkseGIteGEsWSgwKS1ZKHMuUCkpOyB9KTsKICAgIC8vIHN0YWlyY2FzZSBwYXRoOiB2ZXJ0aWNhbCBqdW1wIGluIFBfZXh0IGF0IGZpeGVkIFYsIHRoZW4gaG9yaXpvbnRhbAogICAgY3R4LnN0cm9rZVN0eWxlID0gbGluZUM7IGN0eC5saW5lV2lkdGggPSAyLjU7CiAgICBjdHguYmVnaW5QYXRoKCk7IGxldCBWID0gc3QubGVuZ3RoP3N0WzBdLlZpOjE7IGN0eC5tb3ZlVG8oWChWKSwgWShOUlQvVikpOwogICAgc3QuZm9yRWFjaChzPT57IGN0eC5saW5lVG8oWChzLlZpKSxZKHMuUCkpOyBjdHgubGluZVRvKFgocy5WZiksWShzLlApKTsgfSk7CiAgICBjdHguc3Ryb2tlKCk7CiAgfQogIC8vIGlzb3RoZXJtCiAgY3R4LnN0cm9rZVN0eWxlID0gY3NzKCctLW5hdnknKTsgY3R4LmxpbmVXaWR0aCA9IDIuNTsKICBjdHguYmVnaW5QYXRoKCk7IGZvcihsZXQgVj0wLjg5OyBWPD00LjU7IFYrPTAuMDEpeyBjb25zdCBQPU5SVC9WOyBWPDAuODk1P2N0eC5tb3ZlVG8oWChWKSxZKFApKTpjdHgubGluZVRvKFgoViksWShQKSk7IH0gY3R4LnN0cm9rZSgpOwogIC8vIGVuZCBwb2ludHMKICBbWzEsNF0sWzQsMV1dLmZvckVhY2goKFtWLFBdKT0+eyBjdHguZmlsbFN0eWxlPWNzcygnLS1nb2xkJyk7IGN0eC5iZWdpblBhdGgoKTsgY3R4LmFyYyhYKFYpLFkoUCksY2xhbXBSKDYpLDAsMipNYXRoLlBJKTsgY3R4LmZpbGwoKTsgfSk7CiAgY3R4LmZvbnQgPSBGT05UKDgwMCwxMik7IGN0eC5maWxsU3R5bGUgPSBjc3MoJy0taW5rJyk7CiAgaGVUZXh0KGN0eCwgUzMuZXhwPyfXlNeq15fXnNeUJzon16HXldejJywgWCgxKSsxMiwgWSg0KS04LCAnbGVmdCcpOwogIGhlVGV4dChjdHgsIFMzLmV4cD8n16HXldejJzon15TXqteX15zXlCcsIFgoNCkrMTAsIFkoMSktMTIsICdsZWZ0Jyk7CiAgbGVnZW5kKGN0eCwgWwogICAge3Q6J9eU15DXmdeW15XXqteo157XlCcsIGM6Y3NzKCctLW5hdnknKX0sCiAgICB7dDpTMy5yZXY/J9eU15PXqNeaINeU15TXpNeZ15vXlCc6J9eU15zXl9elINeU15fXmdem15XXoNeZJywgYzpsaW5lQ30sCiAgXSwgdy0yNCwgNTApOwp9CiQoJ3MtbicpLm9uaW5wdXQgPSBlPT57IFMzLm49K2UudGFyZ2V0LnZhbHVlOyB1cGQzKCk7IHJlZHJhdygpOyB9OwokKCdtLXJldicpLm9uY2xpY2sgPSAoKT0+eyBTMy5yZXY9IVMzLnJldjsgdXBkMygpOyByZWRyYXcoKTsgfTsKJCgnbS1leHAnKS5vbmNsaWNrID0gKCk9PnsgUzMuZXhwPXRydWU7IHVwZDMoKTsgcmVkcmF3KCk7IH07CiQoJ20tY21wJykub25jbGljayA9ICgpPT57IFMzLmV4cD1mYWxzZTsgdXBkMygpOyByZWRyYXcoKTsgfTsKCi8qID09PT09PT09PT09PT09PT09IHdpcmluZyA9PT09PT09PT09PT09PT09PSAqLwpjb25zdCBzdGF0ZSA9IHt0YWI6J3QxJ307CmNvbnN0IERSQVcgPSB7dDE6ZHJhdzEsIHQyOmRyYXcyLCB0MzpkcmF3M307CmZ1bmN0aW9uIGRyYXdDdXJyZW50KCl7IHRyeXsgRFJBV1tzdGF0ZS50YWJdKCk7IH1jYXRjaChlcnIpeyBjb25zb2xlLmVycm9yKCd0YWIgJytzdGF0ZS50YWIrJzonLCBlcnIpOyB9IH0KbGV0IHZwPWZhbHNlOwpmdW5jdGlvbiBnZW9tZXRyeU9rKCl7IGNvbnN0IGQ9d2luZG93LmRldmljZVBpeGVsUmF0aW98fDE7CiAgcmV0dXJuIFsuLi5kb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcucGFuZWwuYWN0aXZlIGNhbnZhcycpXS5ldmVyeShjPT4hYy5jbGllbnRXaWR0aHx8TWF0aC5hYnMoYy53aWR0aC1NYXRoLnJvdW5kKGMuY2xpZW50V2lkdGgqZCkpPD0yKTsgfQpmdW5jdGlvbiByZWRyYXcoKXsgZHJhd0N1cnJlbnQoKTsgaWYodnApIHJldHVybjsgdnA9dHJ1ZTsgcmVxdWVzdEFuaW1hdGlvbkZyYW1lKCgpPT57IHZwPWZhbHNlOyBpZighZ2VvbWV0cnlPaygpKSBkcmF3Q3VycmVudCgpOyB9KTsgfQokKCd0YWJzJykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBlPT57CiAgY29uc3QgYiA9IGUudGFyZ2V0LmNsb3Nlc3QoJ2J1dHRvbltkYXRhLXRhYl0nKTsgaWYoIWIpIHJldHVybjsKICBzdGF0ZS50YWIgPSBiLmRhdGFzZXQudGFiOwogIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJ25hdi50YWJzIGJ1dHRvbicpLmZvckVhY2goeD0+eC5zZXRBdHRyaWJ1dGUoJ2FyaWEtc2VsZWN0ZWQnLCBTdHJpbmcoeD09PWIpKSk7CiAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnLnBhbmVsJykuZm9yRWFjaChwPT5wLmNsYXNzTGlzdC50b2dnbGUoJ2FjdGl2ZScsIHAuaWQ9PT1zdGF0ZS50YWIpKTsKICByZWRyYXcoKTsKfSk7CiQoJ3RoZW1lYnRuJykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBlPT57CiAgY29uc3QgZGFyayA9IGRvY3VtZW50LmRvY3VtZW50RWxlbWVudC5kYXRhc2V0LnRoZW1lPT09J2RhcmsnOwogIGRvY3VtZW50LmRvY3VtZW50RWxlbWVudC5kYXRhc2V0LnRoZW1lID0gZGFyaz8nbGlnaHQnOidkYXJrJzsKICBlLmN1cnJlbnRUYXJnZXQudGV4dENvbnRlbnQgPSBkYXJrPyfXntem15Eg15zXmdec15QnOifXntem15Eg15nXldedJzsgcmVkcmF3KCk7Cn0pOwpsZXQgcnQ7IHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdyZXNpemUnLCAoKT0+eyBjbGVhclRpbWVvdXQocnQpOyBydD1zZXRUaW1lb3V0KHJlZHJhdywxMjApOyB9KTsKLy8gZGVlcCBsaW5rOiA/dGFiPTIKY29uc3QgcSA9IG5ldyBVUkxTZWFyY2hQYXJhbXMobG9jYXRpb24uc2VhcmNoKS5nZXQoJ3RhYicpIHx8IGxvY2F0aW9uLmhhc2gucmVwbGFjZSgnIycsJycpOwppZihxICYmIERSQVdbJ3QnK3FdKSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBuYXYudGFicyBidXR0b25bZGF0YS10YWI9InQke3F9Il1gKS5jbGljaygpOwp1cGQxKCk7IHVwZDIoKTsgdXBkMygpOyByZWRyYXcoKTsKPC9zY3JpcHQ+CjwvYm9keT4KPC9odG1sPgo=</script>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${s})`;}
+function show(i,fromEnd){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  slides[cur].querySelectorAll('.st').forEach(e=>e.classList.toggle('shown',!!fromEnd));
+  document.getElementById('num').textContent=(cur+1)+' / '+slides.length;
+  try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+}
+function next(){const h=slides[cur].querySelector('.st:not(.shown)');if(h)h.classList.add('shown');else if(cur<slides.length-1)show(cur+1);}
+function prev(){const s=[...slides[cur].querySelectorAll('.st.shown')];if(s.length)s[s.length-1].classList.remove('shown');else if(cur>0)show(cur-1,true);}
+addEventListener('keydown',e=>{
+  if(['ArrowLeft','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowRight','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1,true);
+});
+document.addEventListener('click',e=>{if(e.target.closest('a'))return; (e.clientX<innerWidth/2)?next():prev();});
+addEventListener('resize',fit);fit();
+addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n&&n-1!==cur)show(n-1);});
+show((parseInt(location.hash.slice(1))||1)-1);
+
+const SIM_BLOB=(()=>{try{const b=atob(document.getElementById('simsrc').textContent.trim());const u8=Uint8Array.from(b,c=>c.charCodeAt(0));return URL.createObjectURL(new Blob([u8],{type:'text/html;charset=utf-8'}));}catch(e){return null;}})();
+document.addEventListener('click',e=>{const a=e.target.closest('a.simbtn[href*="tab="]');if(!a||!SIM_BLOB)return;e.preventDefault();e.stopPropagation();const t=(a.getAttribute('href').match(/tab=(\d)/)||[])[1]||'1';const f=document.getElementById('simf');f.src=SIM_BLOB+'#'+t;document.getElementById('simov').classList.add('on');},true);
+document.getElementById('simback').addEventListener('click',e=>{e.stopPropagation();document.getElementById('simov').classList.remove('on');window.focus();});
+addEventListener('keydown',e=>{if(document.getElementById('simov').classList.contains('on')&&e.key==='Escape')document.getElementById('simov').classList.remove('on');},true);
+</script>
+</body>
+</html>
