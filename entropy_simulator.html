@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סימולטור אנטרופיה · כימיה כללית 1 · אודיסיאה</title>
+<style>
+:root{--navy:#0F2E4C;--terra:#B8482C;--parch:#F4EFE6;--gold:#C9A227;--green:#2E6F40;--ink:#1c2733;--muted:#5a6a7a;--line:#d8d2c4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Heebo","Arial Hebrew","Assistant",Arial,sans-serif;background:var(--parch);color:var(--ink);font-size:19px;line-height:1.45}
+header{background:var(--navy);color:#fff;padding:10px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:21px;font-weight:900;margin-inline-end:10px}
+.tab{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:7px 18px;font-weight:800;font-size:18px;font-family:inherit;cursor:pointer}
+.tab.on{background:var(--gold);color:var(--navy)}
+main{padding:14px 18px 22px;max-width:1500px;margin:0 auto}
+.panel{display:none}.panel.on{display:block}
+.row{display:flex;gap:16px;align-items:stretch;flex-wrap:wrap}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;flex:1;min-width:300px}
+.card h2{font-size:20px;color:var(--navy);font-weight:900;margin-bottom:6px}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
+.ctl label{font-weight:800;color:var(--navy)}
+button.b,select{font-weight:800;font-size:18px;font-family:inherit;border-radius:10px;padding:7px 16px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+button.b.go{background:var(--navy);color:#fff}
+button.b.on{background:var(--green);border-color:var(--green);color:#fff}
+canvas{width:100%;display:block;border-radius:10px;background:#fbf9f4;border:1px solid var(--line)}
+.axt{font-size:16px;color:var(--muted);font-weight:700;text-align:center;margin-top:3px}
+.ayt{font-size:16px;color:var(--muted);font-weight:700;margin-bottom:3px}
+.rd{display:grid;grid-template-columns:1fr auto;gap:5px 14px;font-size:19px;margin-top:6px}
+.rd span{color:var(--ink)} .rd b{direction:ltr;unicode-bidi:isolate;color:var(--terra);font-weight:900;text-align:left;font-variant-numeric:tabular-nums}
+.note{background:#efe9d8;border-inline-start:5px solid var(--gold);border-radius:10px;padding:8px 14px;margin-top:10px;font-size:18px}
+.dice{direction:ltr;font-size:54px;line-height:1.05;letter-spacing:4px;min-height:62px;color:var(--navy);text-align:center}
+.lg{display:flex;gap:18px;justify-content:center;font-size:16px;color:var(--muted);font-weight:700;margin-top:4px}
+.lg i{display:inline-block;width:18px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:middle}
+.mol{direction:ltr;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.mol div{border-radius:10px;padding:8px 0;text-align:center;font:900 22px Arial,sans-serif;background:#e7edf3;color:var(--navy);border:2px solid transparent;transition:transform .35s}
+.mol div.f{background:#f6e7e2;color:var(--terra);border-color:var(--terra)}
+input[type=range]{width:240px;accent-color:var(--terra)}
+</style></head><body>
+<header><h1>סימולטור אנטרופיה</h1>
+<button class="tab" data-t="dice">קוביות</button>
+<button class="tab" data-t="gas">גז בשני חצאי כלי</button>
+<button class="tab" data-t="energy">מנות אנרגיה בין שני גופים</button>
+<button class="tab" data-t="hcl">מולקולות מתהפכות</button></header>
+<main>
+
+<section class="panel" id="p-dice">
+<div class="ctl"><label>מספר הקוביות</label>
+<select id="dN"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>10</option><option>50</option></select>
+<button class="b go" id="dRoll">הטלה אחת</button><button class="b" id="dRoll100">100 הטלות</button><button class="b" id="dRoll10k">10,000 הטלות</button><button class="b" id="dReset">איפוס</button></div>
+<div class="row"><div class="card" style="flex:2">
+<h2>ההטלה האחרונה</h2><div class="dice" id="dFaces"></div>
+<div class="ayt">שכיחות הסכום</div><canvas id="dC" data-h="330"></canvas>
+<div class="axt">סכום הקוביות (מצב המאקרו)</div>
+<div class="lg"><span><i style="background:#0F2E4C"></i>מה שיצא בהטלות</span><span><i style="background:#C9A227"></i>החישוב המדויק</span></div></div>
+<div class="card"><h2>המספרים</h2><div class="rd">
+<span>מספר ההטלות עד עכשיו</span><b id="dTot">0</b>
+<span>הסכום בהטלה האחרונה</span><b id="dSum">–</b>
+<span>מספר מצבי המיקרו בסך הכול</span><b id="dAll"></b>
+<span>הסכום הסביר ביותר</span><b id="dBest"></b>
+<span>מספר הצירופים שנותנים אותו</span><b id="dW"></b>
+<span>הסיכוי שלו</span><b id="dPb"></b>
+<span>הסיכוי שכל הקוביות יראו שש</span><b id="dP6"></b></div>
+<div class="note">כל צירוף מסוים של קוביות סביר באותה מידה. סכום שיש לו יותר צירופים יוצא יותר פעמים.</div></div></div>
+</section>
+
+<section class="panel" id="p-gas">
+<div class="ctl"><label>מספר המולקולות</label>
+<select id="gN"><option>2</option><option selected>4</option><option>10</option><option>50</option><option>500</option></select>
+<button class="b go" id="gOpen">פתיחת המחיצה</button><button class="b" id="gReset">איפוס: כולן בשמאל</button></div>
+<div class="row"><div class="card" style="flex:2"><h2>הכלי</h2><canvas id="gC" data-h="300"></canvas>
+<div class="ayt" style="margin-top:8px">החלק היחסי של המולקולות בחצי השמאלי, לאורך הזמן</div><canvas id="gT" data-h="170"></canvas><div class="axt">זמן</div></div>
+<div class="card"><h2>המספרים</h2><div class="rd">
+<span>בחצי השמאלי כרגע</span><b id="gL">–</b>
+<span>מספר הדרכים לקבל חלוקה כזו</span><b id="gW">–</b>
+<span>מספר מצבי המיקרו בסך הכול</span><b id="gAll">–</b>
+<span>הסיכוי שכולן יהיו בשמאל</span><b id="gP">–</b>
+<span>כמה פעמים כולן חזרו לשמאל</span><b id="gBack">0</b></div>
+<div class="ayt" style="margin-top:10px">כמה זמן המערכת בילתה בכל חלוקה</div><canvas id="gH" data-h="190"></canvas><div class="axt">מספר המולקולות בחצי השמאלי</div>
+<div class="lg"><span><i style="background:#0F2E4C"></i>הסימולציה</span><span><i style="background:#C9A227"></i>החישוב המדויק</span></div></div></div>
+</section>
+
+<section class="panel" id="p-energy">
+<div class="ctl"><label>המערכת</label>
+<select id="eP"><option value="3,3,6">3 חלקיקים בכל גוף, 6 מנות אנרגיה</option><option value="30,30,60" selected>30 חלקיקים בכל גוף, 60 מנות</option><option value="200,200,400">200 חלקיקים בכל גוף, 400 מנות</option><option value="100,300,400">גוף קטן (100) וגוף גדול (300), 400 מנות</option></select>
+<button class="b go" id="eRun">מגע תרמי</button><button class="b" id="eReset">איפוס: כל האנרגיה בגוף החם</button></div>
+<div class="row"><div class="card" style="flex:2"><h2>שני הגופים. כל ריבוע הוא חלקיק, והצבע הוא מספר מנות האנרגיה שלו</h2><canvas id="eC" data-h="270"></canvas>
+<div class="ayt" style="margin-top:8px">מספר מנות האנרגיה בגוף הימני, לאורך הזמן</div><canvas id="eT" data-h="170"></canvas><div class="axt">זמן</div></div>
+<div class="card"><h2>המספרים</h2><div class="rd">
+<span>מנות אנרגיה בגוף הימני</span><b id="eA">–</b>
+<span>מנות אנרגיה בגוף השמאלי</span><b id="eB">–</b>
+<span>מנות לחלקיק, ימין</span><b id="eTa">–</b>
+<span>מנות לחלקיק, שמאל</span><b id="eTb">–</b>
+<span>מספר מצבי המיקרו של החלוקה הזו</span><b id="eW">–</b>
+<span>לוגריתם טבעי של המספר הזה</span><b id="eS">–</b></div>
+<div class="ayt" style="margin-top:10px">הסיכוי של כל חלוקה של האנרגיה</div><canvas id="eH" data-h="190"></canvas><div class="axt">מספר מנות האנרגיה בגוף הימני</div>
+<div class="lg"><span><i style="background:#C9A227"></i>החישוב המדויק</span><span><i style="background:#B8482C"></i>המצב כרגע</span></div></div></div>
+</section>
+
+<section class="panel" id="p-hcl">
+<div class="ctl"><label>מנות האנרגיה שהוכנסו לגביש</label><input type="range" id="hM" min="0" max="20" value="0"><b id="hMv" style="direction:ltr;font-size:24px;color:var(--terra)">0</b>
+<button class="b go" id="hSh">סידור אחר עם אותה אנרגיה</button></div>
+<div class="row"><div class="card" style="flex:1.4"><h2>גביש של 20 מולקולות. כל מנת אנרגיה הופכת מולקולה אחת</h2><div class="mol" id="hG"></div>
+<div class="note">באפס מנות אנרגיה יש סידור אחד בלבד. כל מנה שנוספת פותחת עוד סידורים אפשריים לאותה אנרגיה.</div></div>
+<div class="card"><h2>המספרים</h2><div class="rd">
+<span>מולקולות הפוכות</span><b id="hK">0</b>
+<span>מספר הסידורים האפשריים</span><b id="hW">1</b>
+<span>לוגריתם טבעי של המספר הזה</span><b id="hS">0</b></div>
+<div class="ayt" style="margin-top:10px">מספר הסידורים</div><canvas id="hC" data-h="230"></canvas><div class="axt">מספר המולקולות ההפוכות</div></div></div>
+</section>
+</main>
+<script>
+"use strict";
+const NAVY="#0F2E4C",TERRA="#B8482C",GOLD="#C9A227",GREEN="#2E6F40",MUT="#5a6a7a";
+const $=id=>document.getElementById(id);
+function fit(c){const r=c.getBoundingClientRect();const w=Math.max(220,r.width||(c.parentElement&&c.parentElement.clientWidth)||600);
+  const pn=c.closest(".panel");const OV={"p-dice":[330,365],"p-gas":[470,280],"p-energy":[440,280],"p-hcl":[230,330]}[pn?pn.id:"p-dice"];const HS=Math.max(0.5,Math.min(1.7,(window.innerHeight-OV[1])/OV[0]));const h=Math.max(90,(parseFloat(c.dataset.h)||300)*HS);const d=window.devicePixelRatio||1;
+  c.style.height=h+"px";c.width=Math.round(w*d);c.height=Math.round(h*d);
+  const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);x.direction="ltr";return {x,w,h};}
+function lgam(z){const g=7,p=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(z<0.5)return Math.log(Math.PI/Math.sin(Math.PI*z))-lgam(1-z);z-=1;let a=p[0];const t=z+g+0.5;for(let i=1;i<g+2;i++)a+=p[i]/(z+i);
+  return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(a);}
+const lnC=(n,k)=>(k<0||k>n)?-Infinity:lgam(n+1)-lgam(k+1)-lgam(n-k+1);
+function sci(ln){ /* מספר מתוך הלוגריתם הטבעי שלו */
+  if(ln===-Infinity)return "0";const l10=ln/Math.LN10;
+  if(l10<6&&l10>-3){const v=Math.exp(ln);return v>=100?Math.round(v).toLocaleString("en-US"):(v>=1?(Math.abs(v-Math.round(v))<1e-6?String(Math.round(v)):v.toFixed(2)):v.toFixed(4));}
+  const e=Math.floor(l10),m=Math.pow(10,l10-e);return m.toFixed(1)+" × 10^"+e;}
+function axes(x,L,T,W,H){x.strokeStyle="#9aa7b3";x.lineWidth=1.5;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+H);x.lineTo(L+W,T+H);x.stroke();}
+function num(x,s,px,py,al,col,sz){x.fillStyle=col||MUT;x.font="700 "+(sz||15)+"px Arial,sans-serif";x.textAlign=al||"center";x.textBaseline="middle";x.fillText(s,px,py);}
+
+/* ================= קוביות ================= */
+const D={N:2,cnt:{},tot:0,last:[],ex:[]};
+function dExact(){let p=[1];for(let i=0;i<D.N;i++){const q=new Array(p.length+6).fill(0);for(let a=0;a<p.length;a++)for(let f=1;f<=6;f++)q[a+f]+=p[a]/6;p=q;}D.ex=p;}
+function dRoll(k){for(let r=0;r<k;r++){let s=0;const a=[];for(let i=0;i<D.N;i++){const f=1+Math.floor(Math.random()*6);s+=f;if(r===k-1)a.push(f);}D.cnt[s]=(D.cnt[s]||0)+1;D.tot++;if(r===k-1){D.last=a;D.ls=s;}}dDraw();}
+function dReset(){D.N=+$("dN").value;D.cnt={};D.tot=0;D.last=[];D.ls=null;dExact();dDraw();}
+function dDraw(){
+  const faces="⚀⚁⚂⚃⚄⚅";$("dFaces").textContent=D.last.length?D.last.slice(0,14).map(f=>faces[f-1]).join(" ")+(D.last.length>14?" …":""):"";
+  $("dTot").textContent=D.tot.toLocaleString("en-US");$("dSum").textContent=D.ls==null?"–":D.ls;
+  $("dAll").textContent=sci(D.N*Math.log(6));
+  let best=0;for(let s=D.N;s<=6*D.N;s++)if(D.ex[s]>D.ex[best])best=s;
+  const two=(D.N%2===1);$("dBest").textContent=two?(best+" , "+(best+1)):best;
+  $("dW").textContent=sci(Math.log(D.ex[best])+D.N*Math.log(6));$("dPb").textContent=(100*D.ex[best]).toFixed(D.ex[best]<0.01?2:1)+"%";
+  $("dP6").textContent=sci(-D.N*Math.log(6));
+  const {x,w,h}=fit($("dC"));const L=56,T=14,W=w-L-16,H=h-T-34;x.clearRect(0,0,w,h);axes(x,L,T,W,H);
+  const lo=D.N,hi=6*D.N,n=hi-lo+1;let mx=Math.max(...D.ex);for(let s=lo;s<=hi;s++)if(D.tot)mx=Math.max(mx,(D.cnt[s]||0)/D.tot);mx*=1.12;
+  const bw=W/n;
+  for(let s=lo;s<=hi;s++){const X=L+(s-lo)*bw;
+    if(D.tot){const f=(D.cnt[s]||0)/D.tot;x.fillStyle=(s===D.ls)?TERRA:NAVY;x.fillRect(X+bw*0.12,T+H-H*f/mx,bw*0.76,H*f/mx);}
+    const e=D.ex[s];x.fillStyle=GOLD;x.fillRect(X+bw*0.06,T+H-H*e/mx-2,bw*0.88,4);}
+  const step=Math.max(1,Math.ceil(n/14));for(let s=lo;s<=hi;s+=step)num(x,String(s),L+(s-lo+0.5)*bw,T+H+16);
+  for(let i=0;i<=4;i++){const v=mx*i/4;num(x,(100*v).toFixed(v*100<10?1:0)+"%",L-8,T+H-H*i/4,"right");}
+}
+$("dN").onchange=dReset;$("dRoll").onclick=()=>dRoll(1);$("dRoll100").onclick=()=>dRoll(100);$("dRoll10k").onclick=()=>dRoll(10000);$("dReset").onclick=dReset;
+
+/* ================= גז ================= */
+const G={N:4,p:[],open:false,hist:[],ts:[],back:0,wasAll:true,t:0};
+function gReset(){G.N=+$("gN").value;G.p=[];G.open=false;G.hist=new Array(G.N+1).fill(0);G.ts=[];G.back=0;G.wasAll=true;G.t=0;
+  for(let i=0;i<G.N;i++){const a=Math.random()*6.283,v=0.0075+Math.random()*0.006;G.p.push({x:0.03+Math.random()*0.44,y:0.05+Math.random()*0.9,vx:v*Math.cos(a),vy:v*Math.sin(a)});}
+  $("gOpen").classList.remove("on");$("gOpen").textContent="פתיחת המחיצה";gDraw();}
+function gStep(){for(const q of G.p){let nx=q.x+q.vx,ny=q.y+q.vy;
+    if(nx<0.012){nx=0.012;q.vx=-q.vx;}if(nx>0.988){nx=0.988;q.vx=-q.vx;}
+    if(!G.open&&nx>0.488){nx=0.488;q.vx=-q.vx;}
+    if(ny<0.03){ny=0.03;q.vy=-q.vy;}if(ny>0.97){ny=0.97;q.vy=-q.vy;}q.x=nx;q.y=ny;}
+  let nl=0;for(const q of G.p)if(q.x<0.5)nl++;G.nl=nl;
+  if(G.open){G.t++;G.hist[nl]++;if(G.t%3===0){G.ts.push(nl/G.N);if(G.ts.length>700)G.ts.shift();}
+    const all=(nl===G.N);if(all&&!G.wasAll)G.back++;G.wasAll=all;}}
+function gDraw(){
+  let nl=0;for(const q of G.p)if(q.x<0.5)nl++;
+  $("gL").textContent=nl+" / "+G.N;$("gW").textContent=sci(lnC(G.N,nl));$("gAll").textContent=sci(G.N*Math.LN2);$("gP").textContent=sci(-G.N*Math.LN2);$("gBack").textContent=G.back;
+  let o=fit($("gC")),x=o.x,w=o.w,h=o.h;x.clearRect(0,0,w,h);x.fillStyle="#fff";x.fillRect(6,6,w-12,h-12);x.strokeStyle=NAVY;x.lineWidth=4;x.strokeRect(6,6,w-12,h-12);
+  x.fillStyle="rgba(15,46,76,.05)";x.fillRect(6,6,(w-12)/2,h-12);
+  if(!G.open){x.strokeStyle=TERRA;x.lineWidth=6;x.beginPath();x.moveTo(w/2,6);x.lineTo(w/2,h-6);x.stroke();}
+  else{x.setLineDash([8,8]);x.strokeStyle="#b9c2cc";x.lineWidth=2;x.beginPath();x.moveTo(w/2,6);x.lineTo(w/2,h-6);x.stroke();x.setLineDash([]);}
+  const r=G.N<=10?13:(G.N<=50?8:3.6);
+  for(const q of G.p){x.beginPath();x.arc(6+q.x*(w-12),6+q.y*(h-12),r,0,6.283);x.fillStyle=q.x<0.5?NAVY:TERRA;x.fill();}
+  o=fit($("gT"));x=o.x;w=o.w;h=o.h;x.clearRect(0,0,w,h);let L=50,T=10,W=w-L-12,H=h-T-12;axes(x,L,T,W,H);
+  num(x,"1",L-8,T,"right");num(x,"0.5",L-8,T+H/2,"right");num(x,"0",L-8,T+H,"right");
+  x.strokeStyle="#c9d4de";x.setLineDash([5,5]);x.beginPath();x.moveTo(L,T+H/2);x.lineTo(L+W,T+H/2);x.stroke();x.setLineDash([]);
+  if(G.ts.length>1){x.strokeStyle=NAVY;x.lineWidth=2.5;x.beginPath();G.ts.forEach((v,i)=>{const X=L+W*i/699,Y=T+H*(1-v);i?x.lineTo(X,Y):x.moveTo(X,Y);});x.stroke();}
+  o=fit($("gH"));x=o.x;w=o.w;h=o.h;x.clearRect(0,0,w,h);L=14;T=10;W=w-L-14;H=h-T-30;axes(x,L,T,W,H);
+  const n=G.N+1,bw=W/n;let tot=0;for(const v of G.hist)tot+=v;const pk=Math.exp(lnC(G.N,Math.floor(G.N/2))-G.N*Math.LN2);
+  let mx=pk;if(tot)for(const v of G.hist)mx=Math.max(mx,v/tot);mx*=1.12;
+  for(let k=0;k<n;k++){const X=L+k*bw;if(tot){const f=G.hist[k]/tot;x.fillStyle=NAVY;x.fillRect(X+bw*0.1,T+H-H*f/mx,Math.max(1,bw*0.8),H*f/mx);}
+    const e=Math.exp(lnC(G.N,k)-G.N*Math.LN2);x.fillStyle=GOLD;x.fillRect(X,T+H-H*e/mx-2,Math.max(1,bw),4);}
+  const st=Math.max(1,Math.ceil(n/8));for(let k=0;k<n;k+=st)num(x,String(k),L+(k+0.5)*bw,T+H+15);
+}
+$("gN").onchange=gReset;$("gReset").onclick=gReset;
+$("gOpen").onclick=()=>{G.open=!G.open;$("gOpen").classList.toggle("on",G.open);$("gOpen").textContent=G.open?"המחיצה פתוחה":"פתיחת המחיצה";};
+
+/* ================= מנות אנרגיה ================= */
+const E={NA:30,NB:30,q:60,n:[],run:false,ts:[],t:0};
+function eReset(){const a=$("eP").value.split(",").map(Number);E.NA=a[0];E.NB=a[1];E.q=a[2];E.n=new Array(E.NA+E.NB).fill(0);E.ts=[];E.t=0;E.run=false;
+  for(let i=0;i<E.q;i++)E.n[Math.floor(Math.random()*E.NA)]++;$("eRun").classList.remove("on");$("eRun").textContent="מגע תרמי";eDraw();}
+function eQA(){let s=0;for(let i=0;i<E.NA;i++)s+=E.n[i];return s;}
+function eStep(k){const N=E.NA+E.NB;for(let r=0;r<k;r++){const i=Math.floor(Math.random()*N);if(E.n[i]>0){const j=Math.floor(Math.random()*N);E.n[i]--;E.n[j]++;}}
+  E.t++;E.ts.push(eQA());if(E.ts.length>700)E.ts.shift();}
+const lnW=(N,q)=>lnC(q+N-1,q);
+function heat(v,mx){const t=Math.min(1,v/mx);const c0=[244,239,230],c1=[201,162,39],c2=[184,72,44];let a,b,u;if(t<0.5){a=c0;b=c1;u=t*2;}else{a=c1;b=c2;u=(t-0.5)*2;}
+  return "rgb("+a.map((c,i)=>Math.round(c+(b[i]-c)*u)).join(",")+")";}
+function eDraw(){
+  const qa=eQA(),qb=E.q-qa;$("eA").textContent=qa;$("eB").textContent=qb;$("eTa").textContent=(qa/E.NA).toFixed(2);$("eTb").textContent=(qb/E.NB).toFixed(2);
+  const ls=lnW(E.NA,qa)+lnW(E.NB,qb);$("eW").textContent=sci(ls);$("eS").textContent=ls.toFixed(1);
+  let o=fit($("eC")),x=o.x,w=o.w,h=o.h;x.clearRect(0,0,w,h);
+  const gap=30,pw=(w-gap-16)/(E.NA+E.NB);const boxes=[[w-8-pw*E.NA,pw*E.NA,0,E.NA],[8,pw*E.NB,E.NA,E.NB]];
+  const mxq=Math.max(3,2.2*E.q/(E.NA+E.NB)*2);
+  boxes.forEach(([X0,BW,off,N],bi)=>{const cols=Math.ceil(Math.sqrt(N*BW/(h-16)));const rows=Math.ceil(N/cols);const cw=BW/cols,ch=(h-16)/rows;
+    for(let i=0;i<N;i++){const c=i%cols,r=Math.floor(i/cols);x.fillStyle=heat(E.n[off+i],mxq);x.fillRect(X0+c*cw+1,8+r*ch+1,cw-2,ch-2);
+      if(cw>26&&ch>22)num(x,String(E.n[off+i]),X0+c*cw+cw/2,8+r*ch+ch/2,"center",E.n[off+i]>mxq*0.6?"#fff":NAVY,Math.min(22,ch*0.5));}
+    x.strokeStyle=bi?NAVY:TERRA;x.lineWidth=4;x.strokeRect(X0,8,BW,h-16);});
+  if(E.run){x.fillStyle=GOLD;x.fillRect(8+pw*E.NB+4,h*0.25,gap-8,h*0.5);}
+  o=fit($("eT"));x=o.x;w=o.w;h=o.h;x.clearRect(0,0,w,h);let L=56,T=10,W=w-L-12,H=h-T-12;axes(x,L,T,W,H);
+  num(x,String(E.q),L-8,T,"right");num(x,"0",L-8,T+H,"right");
+  const eq=E.q*E.NA/(E.NA+E.NB);x.strokeStyle=GOLD;x.lineWidth=2;x.setLineDash([6,5]);x.beginPath();x.moveTo(L,T+H*(1-eq/E.q));x.lineTo(L+W,T+H*(1-eq/E.q));x.stroke();x.setLineDash([]);
+  num(x,String(Math.round(eq)),L-8,T+H*(1-eq/E.q),"right",GOLD);
+  if(E.ts.length>1){x.strokeStyle=TERRA;x.lineWidth=2.5;x.beginPath();E.ts.forEach((v,i)=>{const X=L+W*i/699,Y=T+H*(1-v/E.q);i?x.lineTo(X,Y):x.moveTo(X,Y);});x.stroke();}
+  o=fit($("eH"));x=o.x;w=o.w;h=o.h;x.clearRect(0,0,w,h);L=14;T=10;W=w-L-14;H=h-T-30;axes(x,L,T,W,H);
+  const n=E.q+1,bw=W/n;let mxl=-Infinity;const ar=[];for(let k=0;k<n;k++){const v=lnW(E.NA,k)+lnW(E.NB,E.q-k);ar.push(v);if(v>mxl)mxl=v;}
+  for(let k=0;k<n;k++){const f=Math.exp(ar[k]-mxl)/1.1;x.fillStyle=(k===qa)?TERRA:GOLD;x.fillRect(L+k*bw,T+H-H*f,Math.max(1,bw*0.9),H*f);}
+  x.fillStyle=TERRA;x.beginPath();const mxX=L+(qa+0.5)*bw;x.moveTo(mxX,T+H+2);x.lineTo(mxX-7,T+H+12);x.lineTo(mxX+7,T+H+12);x.fill();
+  const st=Math.max(1,Math.ceil(n/8));for(let k=0;k<n;k+=st)num(x,String(k),L+(k+0.5)*bw,T+H+20);
+}
+$("eP").onchange=eReset;$("eReset").onclick=eReset;
+$("eRun").onclick=()=>{E.run=!E.run;$("eRun").classList.toggle("on",E.run);$("eRun").textContent=E.run?"הגופים במגע":"מגע תרמי";};
+
+/* ================= מולקולות מתהפכות ================= */
+const Hc={m:0,f:[]};
+function hShuffle(){const idx=[...Array(20).keys()];for(let i=19;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
+  Hc.f=new Array(20).fill(false);for(let i=0;i<Hc.m;i++)Hc.f[idx[i]]=true;hDraw();}
+function hDraw(){$("hMv").textContent=Hc.m;$("hK").textContent=Hc.m;const l=lnC(20,Hc.m);$("hW").textContent=Math.round(Math.exp(l)).toLocaleString("en-US");$("hS").textContent=l.toFixed(2);
+  $("hG").innerHTML=Hc.f.map(f=>'<div class="'+(f?"f":"")+'">'+(f?"Cl–H":"H–Cl")+"</div>").join("");
+  const {x,w,h}=fit($("hC"));x.clearRect(0,0,w,h);const L=14,T=10,W=w-L-14,H=h-T-30;axes(x,L,T,W,H);const bw=W/21,mx=Math.exp(lnC(20,10))*1.1;
+  for(let k=0;k<=20;k++){const v=Math.exp(lnC(20,k));x.fillStyle=(k===Hc.m)?TERRA:NAVY;x.fillRect(L+k*bw+bw*0.12,T+H-Math.max(2,H*v/mx),bw*0.76,Math.max(2,H*v/mx));}
+  for(let k=0;k<=20;k+=2)num(x,String(k),L+(k+0.5)*bw,T+H+15);}
+$("hM").oninput=()=>{Hc.m=+$("hM").value;hShuffle();};$("hSh").onclick=hShuffle;
+
+/* ================= לשוניות ולולאה ================= */
+let cur="dice";
+function show(t){if(!$("p-"+t))t="dice";cur=t;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+t));
+  requestAnimationFrame(()=>{({dice:dDraw,gas:gDraw,energy:eDraw,hcl:hDraw})[t]();});}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>show(b.dataset.t));
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+addEventListener("resize",()=>show(cur));
+D.N=2;dExact();gReset();eReset();Hc.f=new Array(20).fill(false);
+show(location.hash.slice(1)||"dice");
+function loop(){try{
+  if(cur==="gas"){gStep();gDraw();}
+  else if(cur==="energy"&&E.run){eStep(Math.max(4,Math.round((E.NA+E.NB)/6)));eDraw();}
+}catch(e){console.error(e);}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script></body></html>
