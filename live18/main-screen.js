@@ -1,0 +1,1 @@
+import{b as o}from"./c/chunk-UFOQKTDX.js";import{a as t,c as m}from"./c/chunk-MWV2L3AO.js";import{A as r}from"./c/chunk-ISYJ46OT.js";var e=new r;new t(document.querySelector("#stage"),e,{url:new URL("./",location.href).href});m(e);o(e);self.__L=e;
