@@ -6,7 +6,7 @@ h1,h2,h3,p,ol{margin:0;padding:0}button{font:inherit;color:inherit;cursor:pointe
 bdi,.im{direction:ltr;unicode-bidi:isolate}.nb{white-space:nowrap}.im{display:inline-block}.im .katex{font-size:1.06em}.katex{direction:ltr;text-align:left}.katex .hi{color:var(--redD)}
 .math .katex-display,.dm .katex-display{margin:0}.o0{--c:var(--o0)}.o1{--c:var(--o1)}.o2{--c:var(--o2)}.o3{--c:var(--o3)}
 .cv{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}svg{display:block;width:100%;height:100%}svg text{font-family:"Heebo Variable",Heebo,Arial;fill:var(--ink);font-size:15px}
-svg .fb{font-size:20px;font-weight:700}svg .fs{font-size:17px;font-weight:600}svg .ft{font-size:15px;font-weight:600}svg .fi{font:italic 22px KaTeX_Math,Georgia,serif}svg .f2{font-size:21px;font-weight:500}svg .f3{font-size:26px;font-weight:800}
+svg .fb{font-size:20px;font-weight:700}svg .fs{font-size:17px;font-weight:600}svg .ft{font-size:15px;font-weight:600}svg .fi{font:italic 22px KaTeX_Math,Georgia,serif}svg .f2{font-size:24px;font-weight:600}svg .f3{font-size:29px;font-weight:800}
 svg [fill="#17695F"]{fill:#17695F}svg text[fill="#A5432B"]{fill:#A5432B}svg text[fill="#1F4E79"]{fill:#1F4E79}svg text[fill="#8F5200"]{fill:#8F5200}
 .prog{position:relative;height:100%;border-radius:99px;background:#E9E2D2;overflow:hidden}.prog i{position:absolute;inset-block:0;right:0;width:var(--x);background:var(--gas);opacity:.6;transition:width .5s,background .5s}.prog b{position:absolute;inset-block:0;right:calc(var(--x) - 5px);width:10px;background:var(--navy);transition:right .5s}
 .lines{overflow:hidden}.lines.sc{-webkit-mask-image:linear-gradient(#0000,#000 3.4cqw);mask-image:linear-gradient(#0000,#000 3.4cqw)}.lines .in{transition:transform .45s cubic-bezier(.3,.8,.3,1)}
@@ -131,3 +131,7 @@ svg [fill="#17695F"]{fill:#17695F}svg text[fill="#A5432B"]{fill:#A5432B}svg text
 .stage .strat.p2{gap:0}.stage .wh .dt2 td{padding:.22em .6em}.stage .st li{margin:.32em 0}.stage .st p,.stage .wh p{margin:0}
 .phone .figbox.nodes canvas,.phone .figbox.tug canvas{height:200px}
 .stage .vote.tight{gap:1.1cqw}.stage .vote.tight .vq{font-size:2.3cqw;line-height:1.38}.stage .vote.tight.wf .opts{grid-template-columns:1fr 1fr;gap:1cqw}.stage .vote.tight.sol .vq{font-size:1.7cqw}.stage .vote.tight.sol.wf{grid-template-columns:1fr}.stage .vote.tight.sol .figbox{display:none}.stage .vote.tight .dm{margin:.4cqw 0}
+
+.cat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 14px 10px}.cat button{min-height:44px;border:2px solid var(--line);background:#fff;border-radius:11px;font-weight:700}.cat button[aria-pressed=true]{background:var(--gold);border-color:var(--gold)}
+.op .n:has(small){text-align:center;line-height:1.1}.op .n small{display:block;font-size:.6em;font-weight:600;color:var(--mute);white-space:nowrap}
+.phone .figbox.hill .sc canvas{height:270px}
