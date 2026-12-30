@@ -135,3 +135,5 @@ svg [fill="#17695F"]{fill:#17695F}svg text[fill="#A5432B"]{fill:#A5432B}svg text
 .cat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 14px 10px}.cat button{min-height:44px;border:2px solid var(--line);background:#fff;border-radius:11px;font-weight:700}.cat button[aria-pressed=true]{background:var(--gold);border-color:var(--gold)}
 .op .n:has(small){text-align:center;line-height:1.1}.op .n small{display:block;font-size:.6em;font-weight:600;color:var(--mute);white-space:nowrap}
 .phone .figbox.hill .sc canvas{height:270px}
+
+.stage .onp,.phone .ons{display:none}
